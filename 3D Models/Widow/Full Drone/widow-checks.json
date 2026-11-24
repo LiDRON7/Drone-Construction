@@ -3,12 +3,12 @@
  "off_bottom_plate": [],
  "off_battery_plate": [],
  "clashes": [],
- "total_g": 1878.1,
- "table_total_g": 1878.07,
+ "total_g": 1887.2,
+ "table_total_g": 1887.17,
  "cg_mm": [
   1.7,
   -0.7,
-  9.9
+  9.7
  ],
  "mass_mismatches": [],
  "position_mismatches": [],
@@ -349,7 +349,7 @@
    ],
    [
     "printed landing leg mount",
-    79.2,
+    88.3,
     [
      0,
      0,

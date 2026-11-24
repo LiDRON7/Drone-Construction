@@ -47,7 +47,7 @@ lat0, lat1 = FL_T + 1.0, band0
 hb = DIA_H
 R_LOW = BELL_R + 3.3                           # struts stay hub-thick inside this radius
 pol = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
-struts = [(pol(HUB_R - 1, ah), pol(r_in - 0.8, ar)) for ah, ar in STRUTS]   # ends just inside the wall
+struts = [(pol(HUB_R - 1, ah), pol(r_mid, ar)) for ah, ar in STRUTS]   # ends in the wall (r_in - 0.8 left a gap at the lattice)
 
 # --- self-checks
 assert r_in - PROP_D / 2 >= 6, 'prop tips too close to the ring'
