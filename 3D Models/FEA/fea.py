@@ -1,6 +1,6 @@
 # Linear static FEA of the printed parts, from the STEP files the Fusion scripts export.
 # Needs: pip install gmsh scikit-fem pyamg matplotlib   (Python 3.10+)
-# Run:   python3 fea.py guard      |   python3 fea.py carrier      (writes <part>-results.json and <part>-<case>.png here)
+# Run:   python3 fea.py guard      |   python3 fea.py carrier   |   python3 fea.py leg_mount      (writes <part>-results.json and <part>-<case>.png here)
 #
 # Solid, isotropic, quadratic tetrahedra. Printed parts are weaker across layers and are not solid inside (walls +
 # infill), so stresses are compared with conservative strengths and a safety factor of 2 is the bar.
@@ -47,6 +47,16 @@ PARTS = {
         clamps=[(x, s * 30.0) for x in (-40.0, 56.0) for s in (-1, 1)], clamp_box=(20.0, 22.0),
         wall=dict(y=-35.85, x=(41.65 - 50.5, 41.65 + 50.5), lidar_kg=0.590, offset=35.85),
         straps=dict(x=(-68.5, -20.5), y=53.0, w=22.0, battery_kg=0.658), g_land=8.0),
+    # Widow's landing-leg mount (landing_leg.py), print coords: face against the battery plate on z = 0, +z = down in
+    # flight. Held only round its 8 screws. The battery hangs in 2 straps (one at each tray end) that run under it through
+    # a window in each side rail and wrap round the rail above the window (the bridge), so each strap leg pulls its bridge
+    # inward and down (flight) and the battery is squeezed back onto the tray floor under the strap.
+    'leg_mount': dict(
+        step=os.path.join(HERE, '..', 'Widow', 'Printed Parts', 'Landing Leg', 'landing-leg-mount.step'), keep='all', h=(0.6, 3.0),
+        E=2500.0, nu=0.35, rho=1.3e-6, strength=15.0, material='PETG-CF (rails print upright: across layers, conservative)',
+        holes=[(sx * 13.65, sy * 37.73 + k * 12.605) for sx in (-1, 1) for sy in (-1, 1) for k in (-1, 1)], hold_r=5.0,
+        rail_in=22.005, rail_t=4.8, win_x=(19.0, 41.0), win_top=9.5, floor=6.0, battery_kg=0.362, g_land=8.0,
+        cinch_N=20.0, zip_N=50.0, zip_w=4.8),   # EST: velcro pulled snug by hand; a zip tie pulled hard by hand
 }
 
 
@@ -201,10 +211,40 @@ def run_carrier(P):
     return res
 
 
+def run_leg_mount(P):
+    m = mesh_step(P['step'], P['keep'], P['h'])
+    lo, hi = m.p.min(axis=1), m.p.max(axis=1)
+    assert abs(lo[2]) < 0.01 and abs(lo[0] + 48) < 0.01 and abs(lo[1] + hi[1]) < 0.5, f'not in landing_leg.py print coords: {lo} {hi}'
+    res = {'material': P['material'], 'E_MPa': P['E'], 'nodes': m.p.shape[1], 'tets': m.t.shape[1]}
+    held = lambda x: (x[2] <= 0.05) & np.any([np.hypot(x[0] - hx, x[1] - hy) <= P['hold_r'] for hx, hy in P['holes']], axis=0)
+    fixed_xyz = m.p[:, held(m.p)]
+    ri, rt, (wx0, wx1), zt, zf = P['rail_in'], P['rail_t'], P['win_x'], P['win_top'], P['floor']
+    def strap(T, x0, x1, sxs=(-1, 1)):
+        """strap legs of tension T over |x| in [x0, x1] at the tray ends in sxs: bridges and floor patch"""
+        on_x = lambda x: np.any([(sx * x[0] >= x0 - 1e-3) & (sx * x[0] <= x1 + 1e-3) for sx in sxs], axis=0)
+        A_b, A_f = (x1 - x0) * rt, (x1 - x0) * 2 * ri
+        bridge = lambda x: (abs(x[2] - zt) < 0.05) & (abs(x[1]) >= ri - 1e-3) & (abs(x[1]) <= ri + rt + 1e-3) & on_x(x)
+        floor = lambda x: (abs(x[2] - zf) < 0.05) & (abs(x[1]) < ri) & on_x(x)
+        return [(bridge, lambda x: np.array([0 * x[0], -np.sign(x[1]) * T / A_b, T / A_b + 0 * x[0]])),   # wraps the bridge's outer corner
+                (floor, lambda x: np.array([0 * x[0], 0 * x[0], -2 * T / A_f + 0 * x[0]]))]          # battery pressed on the floor
+    Fb = P['battery_kg'] * G * P['g_land']
+    zc = (wx0 + wx1) / 2
+    cases = {'velcro cinched': (strap(P['cinch_N'], wx0, wx1), P['cinch_N']),
+             f"hard landing {P['g_land']:g} g": (strap(P['cinch_N'] + Fb / 4, wx0, wx1), P['cinch_N'] + Fb / 4),
+             'zip tie': (strap(P['zip_N'], zc - P['zip_w'] / 2, zc + P['zip_w'] / 2, sxs=(1,)), P['zip_N'])}
+    for case, (loads, T) in cases.items():
+        ib, u = solve(m, held, loads, P)
+        vm = von_mises(ib, u, P['E'], P['nu'])
+        ws = lambda U: {'strap_leg_N': round(T, 1), 'bridge_moves_mm': round(float(np.linalg.norm(U[:, (m.p[0] >= wx0) & (m.p[2] >= zt) & (abs(m.p[1]) >= ri)], axis=0).max()), 2)}
+        res[case] = report(P['name'], case, m, ib, u, vm, P, fixed_xyz, ws)
+        print(case, res[case], flush=True)
+    return res
+
+
 if __name__ == '__main__':
     name = sys.argv[1]
     P = dict(PARTS[name], name=name)
     if len(sys.argv) > 2:
         P['step'] = sys.argv[2]
-    res = (run_carrier if name == 'carrier' else run_guard)(P)
+    res = {'carrier': run_carrier, 'leg_mount': run_leg_mount}.get(name, run_guard)(P)
     json.dump(res, open(os.path.join(HERE, f'{name}-results.json'), 'w'), indent=1)

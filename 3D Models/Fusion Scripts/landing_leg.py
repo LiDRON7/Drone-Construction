@@ -32,7 +32,8 @@ FL_T, FL_EDGE, FL_CHAMF = 6.0, 5.0, 2.5
 GUS_R, GUS_H = 15.0, 5.0                # gusset cone where each socket meets the plate
 BAT_W, BAT_L, BAT_H = 43.21, 135.41, 31.11   # measured 3S 5500 mAh
 TRAY_X, NECK_X = 48.0, 16.0             # tray ends reach x = +-TRAY_X; narrow neck up to NECK_X (rails long enough for closed strap windows)
-RAIL_T, RAIL_H = 2.4, 12.0
+RAIL_T, RAIL_H = 4.8, 16.0              # was 2.4 x 12: the bridges over the strap windows cracked (FEA/fea.py leg_mount)
+RAIL_X0, WIN_R = 12.0, 1.5             # rails start here (past the neck, clear of the leg gussets): 7 mm post before the window; window corner round
 STRAP_W, STRAP_H = 22.0, 3.5            # window for a 20 mm velcro strap through both rails, one at each tray end
 STRAP_X0 = NECK_X + 3.0                 # window starts 3 mm in from the rail's inner end: a closed slot, not a hook
 # 2 orange M3 button-head screws stick out of the battery plate under the tray ends, on the centre line near each tip
@@ -81,6 +82,7 @@ r_bolt = math.hypot(HOLE_X / 2, HOLE_Y / 2)
 assert sock_od / 2 / ca <= GUS_R - 0.5, 'socket footprint wider than its gusset'
 assert GUS_R + 0.8 <= r_bolt - INSERT_D / 2, 'inserts run into the gusset'
 assert LEG_Y - GUS_R >= rail_in, 'battery runs into a socket'
+assert math.hypot(RAIL_X0, LEG_Y - rail_in - RAIL_T) >= GUS_R + 1 and RAIL_X0 <= fl_x / 2 - 3, 'rail runs into a leg gusset or off the mount plate'
 assert FL_T >= INSERT_L + 1.5 and HOLE_X / 2 + INSERT_D / 2 + 1.6 <= fl_x / 2, 'plate inserts: walls too thin'
 assert LUG_T >= INSERT_L + 0.6, 'clamp insert does not fit in its tab'
 assert SOCK_D - SLIT_L >= GUS_H + 1 and min(CLAMP_Z) - INSERT_D / 2 >= 2, 'clamp slit runs into the gusset or a screw is too near the mouth'
@@ -236,7 +238,7 @@ extrude(c, sk, JOIN, FL_T, body=body)                                           
 sk = sketch(c, 'xy', FL_T)
 for sx in (-1, 1):
     for sy in (-1, 1):
-        box_xy(sk, sx * NECK_X, sy * rail_in, sx * TRAY_X, sy * (rail_in + RAIL_T), FL_T)
+        box_xy(sk, sx * RAIL_X0, sy * rail_in, sx * TRAY_X, sy * (rail_in + RAIL_T), FL_T)
 extrude(c, sk, JOIN, RAIL_H, body=body)                                                                   # side rails
 for side in (-1, 1):
     sock, cutters = leaning_socket(c, body, side * LEG_Y, FL_T, side, 0.0, 1.0)
@@ -277,6 +279,15 @@ for sx in (-1, 1):
     x0, x1 = sorted((sx * STRAP_X0, sx * (STRAP_X0 + STRAP_W)))
     box_xy(sk, x0, -fl_y, x1, fl_y, FL_T)
 extrude(c, sk, CUT, STRAP_H, body=body)                         # closed strap windows through both rails, flush with the floor
+edges = adsk.core.ObjectCollection.create()
+for e in body.edges:                                            # round the windows' top corners: the cracks start there
+    a, b_ = e.startVertex.geometry, e.endVertex.geometry
+    if (abs(a.x - b_.x) < 1e-5 and abs(a.z - b_.z) < 1e-5 and abs(a.z * 10 - (FL_T + STRAP_H)) < 1e-3
+            and any(abs(abs(a.x * 10) - xw) < 1e-3 for xw in (STRAP_X0, STRAP_X0 + STRAP_W))):
+        edges.add(e)
+assert edges.count == 8, f'found {edges.count} window corner edges'
+fi = c.features.filletFeatures.createInput(); fi.edgeSetInputs.addConstantRadiusEdgeSet(edges, V(WIN_R), True)
+c.features.filletFeatures.add(fi)
 sk = sketch(c, 'xy', -1)
 for sx in (-1, 1):                                              # pockets for the orange screw heads: a slot along x
     x0, x1, r = sx * SCREW_X - SCREW_SLOT, sx * SCREW_X + SCREW_SLOT + (POCKET_FWD if sx > 0 else 0.0), POCKET_D / 2

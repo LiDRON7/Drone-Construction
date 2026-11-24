@@ -52,7 +52,7 @@ change `INSERT_D`/`INSERT_L` in the scripts if yours differ).
 | Part | Weight | Holds | Fixed by |
 |---|---|---|---|
 | Propeller guard (x6) | 33.7 each | one prop each | the motor screws (no insert: they go into the motor) |
-| Landing-leg mount | 79.2 | both legs, the battery and the OAK-D Pro | 8 x M2.5 x 6 from above the battery plate into 8 inserts; each leg socket is a split clamp: 2 x M2.5 x 10 across its slit into 2 inserts (no hole in the tube) |
+| Landing-leg mount | 88.3 | both legs, the battery and the OAK-D Pro | 8 x M2.5 x 6 from above the battery plate into 8 inserts; each leg socket is a split clamp: 2 x M2.5 x 10 across its slit into 2 inserts (no hole in the tube) |
 | Landing-leg foot (x2) | 22.4 each | skid tube | leg socket clamp: 2 x M2.5 x 10 into 2 inserts; the foot is split down the middle, 2 x M2.5 x 16 across it clamp the skid tube (heads sunk in pockets on one face, 2 inserts in the other) |
 
 Inserts for one drone: 8 + 4 (mount) + 2 x 4 (feet) = **20**.
@@ -74,9 +74,24 @@ The tip gap is 6.4 mm, so a full-weight hit at the outer point now stays clear o
 PETG is good for about 30 MPa, so the 1 g bumps sit right at its limit: it bends there, it doesn't shatter. Don't
 lift the drone by the guards. 1.7 g heavier per guard than the old one.
 
+**Battery straps.** The battery hangs in two 20 mm velcro straps (one at each tray end) that run under it through
+a window in each side rail and wrap round the rail above it. The first mounts cracked there: the rails were 2.4 mm
+thick with a 3 mm post at the inner end of each window. Rails are now 4.8 mm thick and 16 mm tall, start 4 mm further
+in (7 mm post), and the window corners are rounded. Use the velcro straps, not zip ties: a zip tie puts the same
+pull on 5 mm of rail instead of 20 and is easy to pull far tighter than a strap. FEA (`FEA/fea.py leg_mount`, held
+only at the 8 screws, strap pull where it wraps the rail, battery pressed on the floor; PETG-CF across layers 15 MPa):
+
+| Load | New: peak stress | New: safety factor | Old: peak stress | Old: safety factor |
+|---|---|---|---|---|
+| velcro pulled snug, 20 N a side (EST) | 5.2 MPa | 2.9 | 16.4 MPa | 0.9 |
+| 8 g hard landing on top of that (27 N a side) | 7.1 MPa | 2.1 | 22.2 MPa | 0.7 |
+| one zip tie pulled hard, 50 N a side (EST) | 13.9 MPa | 1.1 | 55.4 MPa | 0.3 |
+
+The old peak sat right at the 3 mm post, where they broke. Reprint: `landing-leg.gcode.3mf`, 138 g, 4 h 21 min.
+
 ## Whole drone
 
-About **1878** g with the battery, guards and printed parts. The centre of mass
+About **1887** g with the battery, guards and printed parts. The centre of mass
 is 1.7 mm forward of the frame centre and 0.7 mm to the right, which is fine; sliding the battery about 9 mm back centres it.
 
 Why the camera sits where it does: under the front gap, tilted 10° down. No arm is straight ahead. Flying forward

@@ -78,7 +78,7 @@ LEG_DIR = os.path.join(HERE, '..', 'Widow', 'Printed Parts', 'Landing Leg')
 LEG_Y, FL_T, LEAN, TUBE_L = 37.73, 6.0, 20.0, 184.0   # must match leg_y_mm, FL_T, LEAN, tube_l_mm in landing_leg.py
 FOOT_FLOOR = 13.9                                     # foot_floor_mm in landing_leg.py: socket floor from the skid axis
 sa, ca = math.sin(math.radians(LEAN)), math.cos(math.radians(LEAN))
-add('printed landing leg mount', 'step', (os.path.join(LEG_DIR, 'landing-leg-mount.step'),), (0, 0, BP_Z), 79.2, rx=180)   # as sliced
+add('printed landing leg mount', 'step', (os.path.join(LEG_DIR, 'landing-leg-mount.step'),), (0, 0, BP_Z), 88.3, rx=180)   # as sliced
 for sy in (1, -1):
     side = "left" if sy > 0 else "right"
     top = (0, sy*LEG_Y, BP_Z - FL_T)                          # where the tube's top end sits in its socket
