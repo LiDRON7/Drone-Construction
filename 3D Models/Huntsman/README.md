@@ -19,7 +19,7 @@ Sizes are mm, weights g. The frame numbers come from an online Tarot 680 PRO mod
 | Velodyne interface box | under the interface-box plate (behind the carrier), velcro | 75 x 53 x 28 (EST) | 80 (EST) |
 | 12 V step-down for the LiDAR (6S in, 3 A out) | top of the interface-box plate, between the rods, velcro | 45 x 26 x 14 (EST) | 25 (EST) |
 | PowerHobby 6S 5200 mAh 50C LiPo | carrier, across the drone behind the LiDAR, 2 straps | 133 x 43.5 x 49.5 (listing) | 658 (listing) |
-| Luxonis OAK-D Pro camera | cradle on the carrier's front, 10° down, **upside down** (USB-C on top, cable straight up; the driver turns the image) | **96.96** x **29.45** x **23.15** | **89.69** |
+| Luxonis OAK-D camera (the original, T-shaped) | bolted by its back to the wall on the carrier's front, 10° down, **upside down** (USB-C on top, cable straight up through the plate; the driver turns the image) | 110 x 54.5 x 33 (Luxonis enclosure STEP, `Reference Parts/camera-luxonis-oak-d.step`) | 115 (Luxonis) |
 | Pixhawk 6X Mini | top plate, centre, on its foam, arrow forward | 72.8 x 43.4 x 31 (spec) | **54.49** |
 | Raspberry Pi 5 in its case, with cooler | top plate, right | 85 x 56 x 20 (EST) | **99.92** |
 | Holybro H-RTK F9P Helical | on the metal GPS stand, top plate, back left | module **53.86** long | **57.25** |
@@ -48,15 +48,19 @@ heat and holds screws better. Dry it before printing (it soaks up water fast her
 
 | Part | Material | Weight | Holds | Fixed by |
 |---|---|---|---|---|
-| Payload carrier | PAHT-CF | 161 | LiDAR, battery, camera | 4 rod clamps |
-| Interface-box plate | PAHT-CF | 15 | interface box, 12 V step-down | 2 rod clamps (the back pair) |
+| Payload carrier | PAHT-CF | 185 | LiDAR, battery, camera | 4 rod clamps |
+| Interface-box plate | PAHT-CF | 15.1 | interface box, 12 V step-down | 2 rod clamps (the back pair) |
 | LiDAR strap | PAHT-CF | 7.4 | the LiDAR's top cap | 2 x M2.5 x 10 up into 2 inserts in the carrier's saddle |
 | Rod clamp (x6) | PAHT-CF | 6.3 each | the carrier and the interface-box plate, on the payload rods | 2 x M2.5 x 6 up through the carrier into 2 inserts; 1 x M2.5 x 16 pinch screw (below) |
 | Propeller guard (x6, 2 halves each) | PETG | 58.2 each | one 13" prop each | its hub sits under the motor: the motor's 3 screws (3 mm longer than stock) hold both halves; halves joined at the ring by 1 x M2.5 x 12 into 1 insert in the right half |
 
-Carrier, interface-box plate, LiDAR strap and 6 rod clamps print together: 221 g, 9 h 38 min
+Carrier, interface-box plate, LiDAR strap and 6 rod clamps print together: 246 g, 10 h 24 min
 (`Printed Parts/Payload Carrier/payload-carrier.gcode.3mf`). Each guard half fills a plate: 29 g, 1 h 28 min
 (`propeller-guard-left.gcode.3mf`, `propeller-guard-right.gcode.3mf`, print each 6 times).
+
+`Printed Parts/Propeller Guard/propeller-guard-big-v1.stl` is a newer one-piece guard (Big Guard V1, drawn outside
+these scripts, STL only): 364 x 236 x 70 mm, 283 cm³. Too wide for the X2D; it fits the Kobra 2 Max. Not in the
+assembly yet: the scripts and the checks below still use the two-half guard.
 
 **Rod clamps.** Each one pinches its rod instead of pressing a grub screw into it (a grub screw crushes carbon tube).
 The clamp's inner wall is slit at the rod's height. An M2.5 x 16 goes up through the hole in the carrier next to the
@@ -91,7 +95,7 @@ Hardware: 26 M2.5 heat-set inserts (6 rod clamps x 3, 6 guard right halves x 1, 
 12 x M2.5 x 6 (clamps to carrier), 6 x M2.5 x 16 (clamp pinch screws), 2 x M2.5 x 10 (LiDAR strap),
 6 x M2.5 x 12 (guard halves), 18 x M3 motor screws 3 mm longer than stock, blue threadlocker,
 1 x 1/4-20 x 1/2 in screw + washer (LiDAR), 2 x 5/32 in x 3/8 in steel dowel pins (LiDAR), 2 x 20 mm velcro straps
-(battery), 1 x 15 mm strap (camera), about 1 m of Dyneema or Kevlar cord (safety cord).
+(battery), 2 x M4 x 12 + 1 x 1/4-20 x 1/2 in, socket heads (camera, from behind its wall), about 1 m of Dyneema or Kevlar cord (safety cord).
 
 **Fitting it:** the stock battery deck and its clips come off. Loosen the damper clamps, slide the rods out, put 3
 clamps on each rod (slits facing the centre), slide the rods back, then screw the carrier (front 4 clamps) and the
@@ -109,6 +113,12 @@ across layers).
 **Payload carrier, 8 g hard landing** (LiDAR 46 N on its wall, battery 52 N in its straps, its own weight; held at
 the 4 clamps): peak 11.5 MPa where the LiDAR wall and its gussets meet the plate, safety factor 2.2. It moves 0.8 mm
 at most, so the LiDAR stays where its static transform says.
+
+That run spread the battery load over the plate between the slots, but the first carrier snapped at the thin strip
+between a strap slot and the wing's end (3.5-4 mm wide, 4 mm thick) on its first hard landing. Those strips now have
+a 6 mm rib under them, the front one is 10.5 mm wide, the outer edge went from 2 to 6 mm, and the slot corners are
+rounded (1.5 mm). `huntsman_payload.py` checks them: half the battery at 8 g on one strip went from 15 MPa (safety
+factor 1, which is why it broke) to 2.1 MPa.
 
 **Propeller guard** (held under the motor), against the old arm-clamp guard under the same loads (the old one held
 rigidly at its clamp, which flatters it):
@@ -139,7 +149,7 @@ sees ±15° across the drone: a strip 1.6 m wide at 3 m up. Its lowest point is 
 - Turn it so the cable leaves up and forward at 45°; it goes up through the slot in the carrier. Velodyne's 0° mark
   (opposite the cable) then points down and back at 45°, and the top of the LiDAR faces right. Check in RViz before
   setting the static transform.
-- Optical centre from the centre of mass (PX4 frame, forward/right/down): 0.043 / 0.001 / 0.071 m.
+- Optical centre from the centre of mass (PX4 frame, forward/right/down): 0.042 / 0.001 / 0.070 m.
 - Data & Comms is still testing orientations (Sensor-Control-Data-Gathering #61). Only the carrier's wall decides
   it, so a different orientation means reprinting the carrier, nothing else.
 
@@ -154,7 +164,7 @@ sees ±15° across the drone: a strip 1.6 m wide at 3 m up. Its lowest point is 
 
 ## Whole drone
 
-About **4256** g with the guards. The centre of mass is 1.8 mm behind the
+About **4305** g with the guards. The centre of mass is 0.6 mm behind the
 frame centre and 0.5 mm right, fine to fly. The
 interface box weight is a guess; weigh it and the real centre moves.
 
@@ -164,12 +174,14 @@ throttle before trusting it.
 
 | Parameter | Value |
 |---|---|
-| `EKF2_IMU_POS_X` / `_Y` / `_Z` | 0.002 / 0.000 / -0.064 |
-| `EKF2_GPS_POS_X` / `_Y` / `_Z` | -0.053 / -0.040 / -0.248 |
+| `EKF2_IMU_POS_X` / `_Y` / `_Z` | 0.001 / 0.000 / -0.065 |
+| `EKF2_GPS_POS_X` / `_Y` / `_Z` | -0.054 / -0.040 / -0.249 |
 
-The camera lens is 134 mm forward of the centre of mass and 37 mm below it. It is tilted 10° down so it still sees
-above level when the drone tips forward to fly. The front props, guards and arms cover about 14 % of its view, all in
-the top corners. They are always the same close pixels: mask them in software (or drop depth under 0.5 m).
+The camera lens is 143 mm forward of the centre of mass and 66 mm below it. It is tilted 10° down so it still sees
+above level when the drone tips forward to fly. The OAK-D hangs lower than the old OAK-D Pro did, so only the front
+guard rings show, about 2 % of its view in the top corners. They are always the same close pixels: mask them in
+software (or drop depth under 0.5 m). `python3 FEA/camera_fit.py` checks the real camera (Luxonis STEP) against the
+carrier, the LiDAR strap and the LiDAR.
 
 ## Still to measure
 

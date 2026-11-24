@@ -1,10 +1,10 @@
 {
  "clashes": [],
- "total_g": 4255.7,
+ "total_g": 4304.9,
  "cg_mm": [
-  -1.8,
+  -0.6,
   -0.5,
-  -34.3
+  -35.2
  ],
  "lidar_clear_deg_forward_back": [
   103,
@@ -13,33 +13,28 @@
  "lidar_ground_strip_width_at_3m_m": 1.61,
  "lidar_ground_clearance_mm": 88.0,
  "camera_rays_blocked": {
-  "propeller guard ring": 24,
-  "20021-019,020,021_motor-mount v10 (3):1": 2,
-  "20021-005_arm v1:3": 5,
-  "propeller": 3,
-  "20021-005_arm v1:2": 5,
-  "20021-019,020,021_motor-mount v10 (2):1": 2
+  "propeller guard ring": 6
  },
- "camera_rays": 285,
+ "camera_rays": 252,
  "EKF2_IMU_POS": [
-  0.002,
+  0.001,
   -0.0,
-  -0.064
+  -0.065
  ],
  "EKF2_GPS_POS": [
-  -0.053,
+  -0.054,
   -0.04,
-  -0.248
+  -0.249
  ],
  "lidar_optical_from_cg_m": [
-  0.043,
+  0.042,
   0.001,
-  0.071
+  0.07
  ],
  "camera_lens_from_cg_m": [
-  0.134,
+  0.143,
   -0.0,
-  0.037
+  0.066
  ],
  "sim": {
   "items": [
@@ -54,22 +49,22 @@
     0
    ],
    [
-    "camera Luxonis OAK-D Pro",
-    77.69,
+    "camera Luxonis OAK-D lens bar",
+    75,
     [
-     124.7,
+     126.6,
      0,
-     -69.7
+     -98.2
     ],
     0
    ],
    [
-    "camera Luxonis OAK-D Pro heatsink",
-    12,
+    "camera Luxonis OAK-D stem",
+    40,
     [
-     113.3,
+     128.6,
      0,
-     -67.7
+     -71.0
     ],
     0
    ],
@@ -225,11 +220,11 @@
    ],
    [
     "printed payload carrier",
-    176.4,
+    200.3,
     [
-     23.1,
-     6.9,
-     -66.1
+     28.3,
+     6.1,
+     -66.4
     ],
     0
    ],
@@ -348,9 +343,9 @@
    214.0
   ],
   "camera": [
-   132.16,
-   0.0,
-   -71.05
+   142.75846202409767,
+   0,
+   -101.08918542133544
   ],
   "camera_tilt_deg": 10.0,
   "lidar": [

@@ -4,7 +4,8 @@
 #
 # One printed plate under the Tarot's two 10 mm payload rods (they hang on the frame's 4 vibration dampers), held by
 # 6 printed rod clamps. Front to back it carries:
-#   OAK-D Pro  - cradle at the front, looking forward and TILT deg down (same cradle as Widow's leg mount)
+#   OAK-D      - (the original, 110 x 54.5 x 33) upside down at the front, looking forward and TILT deg down, bolted by
+#                its back to a wall (2 x M4 in the ears + the 1/4-20 in the middle); USB-C up through the plate
 #   Puck LITE  - on its side with the spin axis across the drone, so its scan sweeps front to back through the
 #                ground straight under the drone (the landing spot). Its base bolts to a side wall (1/4-20 screw +
 #                2 pins) and a printed strap round its top cap bolts it to a saddle (outside the scan window).
@@ -37,8 +38,9 @@ BAT_L, BAT_W, BAT_H, BAT_FIT = 133.0, 43.5, 49.5, 1.0
 BAT_X0 = -24.0                              # battery front face (x)
 RAIL_T, RAIL_H, RAIL_HW = 2.4, 12.0, 36.0
 STRAP_W, STRAP_T, STRAP_Y = 22.0, 3.5, 53.0  # 20 mm velcro straps, centred this far off the centre line
+RIB_H, SLOT_R = 6.0, 1.5                     # ribs under the strap bridges (the old 2-4 mm bridges snapped on a hard landing); slot corner radius
 # plate outline: front part (LiDAR + camera), battery wings, back part (interface box)
-PL_X_BACK, WING_X, WING_HW, FRONT_HW, BACK_HW = -134.0, (-17.0, -76.0), 66.0, 56.0, 40.0
+PL_X_BACK, WING_X, WING_HW, FRONT_HW, BACK_HW = -134.0, (-10.0, -76.0), 70.0, 56.0, 40.0
 SPLIT_X, SPLIT_GAP = -76.5, 1.0                # cut between the carrier and the interface-box plate
 BED, BED_MARGIN = 256.0, 3.0                   # Bambu Lab X2D bed (main nozzle); room for a 3 mm brim
 IFB = (75.0, 53.0, 28.0)                    # EST: Velodyne interface box (y, x, z): measure it
@@ -49,16 +51,18 @@ CL_L, CL_IN, CL_OUT, CL_TOP = 20.0, 7.5, 5.5, 2.5   # clamp length, wall toward 
 # screws into an insert pressed into the clamp's top. Tighten from under the carrier with everything fitted.
 SLIT, PINCH_LEN, PINCH_HEAD = 1.0, 16.0, 5.2   # slit width; screw length; pocket for its head (4.5 mm socket head)
 LANYARD_X, LANYARD_Y, LANYARD_D = -16.0, 9.0, 4.5   # 2 holes for a safety cord to the frame, near the payload's centre of mass
-# OAK-D Pro cradle: identical numbers to Widow's landing_leg.py
-CAM_L, CAM_H, CAM_D, CAM_BODY, CAM_USB = 96.96, 29.45, 23.15, 15.33, 9.45   # CAM_BODY re-measured 2026-11-10
-CAM_FIT, TILT = 0.8, 10.0                   # deg down: 10 sees above level in forward flight; props/guards take ~9 % (top corners, mask them)
+# OAK-D (Luxonis enclosure STEP, Reference Parts/camera-luxonis-oak-d.step; camera coords: x across, y up, z out of the
+# lenses, origin = RGB lens axis). T-shaped: a 110 x 24 lens bar (ears) on top of a 50 wide stem that ends at y -42.5.
+CAM_G, CAM_BACK, CAM_STEM_Y, CAM_STEM_FRONT = 0.115, -25.0, -42.5, 2.5   # Luxonis: 115 g; flat back face; stem end; stem front face
+CAM_M4_X, CAM_QTR_Y, CAM_USB = 37.5, -18.0, (6.0, -3.26)   # 2 x M4 (VESA 75) at y 0 in the ears; 1/4-20 on the axis; USB-C on the stem end (x, z)
+CAM_THREAD = 13.0                           # both threads are ~13 mm deep in the case
+TILT, CAM_GAP = 10.0, 1.5                   # deg down: 10 sees above level in forward flight; stem end to the plate
+CW_T, CW_HW, CW_Y1 = 5.0, 44.0, 8.0         # camera wall: thickness, half width, reaches camera y = 8 (past the M4 heads)
+M4_D, M4_L, QTR_L = 4.5, 12.0, 12.7         # M4 x 12 and 1/4-20 x 1/2 in, socket heads behind the wall
 R_L = LID_D / 2 + 0.15                      # strap/saddle bore
-CAM_BACK_X = LID_X0 + LID_D / 2 + R_L + EAR + 3.5   # camera's lowest back corner: just ahead of the strap saddle
-NOSE_T, END_T, END_BLOCK = PL_T, 3.0, 16.0
-LIP, LIP_T, LENS_EDGE = 3.5, 2.0, 8.0
-CAM_STRAP_W, CAM_STRAP_T = 17.0, 3.5
+LIP_T = 2.0
 # strength self-check: hard landing at G_LAND on the LiDAR wall, across the print layers
-LID_G, G_LAND = 0.590, 8.0
+LID_G, BAT_G, G_LAND = 0.590, 0.658, 8.0
 SIGMA_LAYER_MPA, SF_MIN = 15.0, 3.5
 
 import adsk.core, adsk.fusion, math, os
@@ -94,6 +98,12 @@ assert EAR >= INSERT_D + 2 * 2.4 and z_ax - PL_T >= INSERT_L + 2, 'strap saddle 
 assert WING_X[0] >= BAT_X0 + 3.5 + 2 and WING_X[1] <= bat_x1 - STRAP_T - 2, 'battery wings too short for the straps'
 assert STRAP_Y - STRAP_W / 2 >= ROD_Y + (ROD_D + FIT) / 2 + CL_OUT + 1, 'strap slots run into the clamps'
 assert STRAP_Y + STRAP_W / 2 <= WING_HW - 2, 'strap slots too close to the wing edge'
+# strap bridges (the strip between a slot and the wing's end): half the battery at G_LAND on each, mid-span, across the layers
+rib_y0 = STRAP_Y - STRAP_W / 2 - 3
+M_b = BAT_G * 9.81 * G_LAND / 2 * STRAP_W / 4
+sigma_bridge = max(M_b / (b * (PL_T + RIB_H)**2 / 6) for b in (WING_X[0] - (BAT_X0 + 3.5), bat_x1 - STRAP_T - WING_X[1]))
+assert SIGMA_LAYER_MPA / sigma_bridge >= SF_MIN, f'strap bridge stress {sigma_bridge:.1f} MPa'
+assert x_c - WALL_HW >= WING_X[0] + 1 and LID_X0 >= WING_X[0] and y_c + CAP_W / 2 <= rib_y0 - 2, 'front rib runs into the LiDAR or its wall/saddle'
 assert PL_X_BACK <= SPLIT_X - SPLIT_GAP / 2 - IFB[1] - 2, 'interface box does not fit on its plate'
 assert SPLIT_X + SPLIT_GAP / 2 <= bat_x1 - STRAP_T - 4 and WING_X[1] >= SPLIT_X + SPLIT_GAP / 2, 'cut must leave 4 mm behind the strap slot, wings on the carrier'
 assert all(abs(x - SPLIT_X) >= CL_L / 2 + 6 for x in CLAMP_X), 'a clamp straddles the cut'
@@ -101,17 +111,18 @@ assert all(abs(x - SPLIT_X) >= CL_L / 2 + 6 for x in CLAMP_X), 'a clamp straddle
 M = LID_G * 9.81 * G_LAND * (LID_H / 2)
 sigma_wall = M / (2 * WALL_HW * WALL_T**2 / 6)
 assert SIGMA_LAYER_MPA / sigma_wall >= SF_MIN, f'LiDAR wall stress {sigma_wall:.1f} MPa'
-assert LIP <= LENS_EDGE - 3 and CAM_STRAP_W <= CAM_D + CAM_FIT - 4, 'camera cradle'
-t_ = math.radians(TILT)
-f_, u_ = (math.cos(t_), math.sin(t_)), (math.sin(t_), -math.cos(t_))   # print coords (x, z): camera forward, camera up
-cH, cD, cL = CAM_H + CAM_FIT, CAM_D + CAM_FIT, CAM_L + CAM_FIT
-mv = lambda p, v, k: (p[0] + k * v[0], p[1] + k * v[1])
-Bk = (CAM_BACK_X + cH * math.sin(t_), NOSE_T)
-Ft = mv(Bk, f_, cD)
-cam_c = mv(mv(Bk, f_, cD / 2), u_, -cH / 2)
-E = CAM_STRAP_T + 3.0
-assert mv(Bk, u_, -(cH + E))[0] >= max(LID_X0 + LID_D, x_c + R_L + EAR) + 1.5, 'camera cradle runs into the LiDAR or its strap'
-assert cL / 2 + END_T <= FRONT_HW, 'camera wider than the plate'
+# camera pose (print coords): upside down and tilted, so its y runs (-sin, 0, cos), its z (forward) (cos, 0, sin), its x = print y
+t_ = math.radians(TILT); s_, c_ = math.sin(t_), math.cos(t_)
+cxz = lambda O, y, z: (O[0] - y * s_ + z * c_, O[1] + y * c_ + z * s_)        # camera (y, z) -> print (x, z)
+O0 = cxz((0, 0), CW_Y1, CAM_BACK - CW_T)                                       # wall's lowest back corner, camera at the origin
+x_lim = max(LID_X0 + LID_D, x_c + R_L + EAR) + 1.5                             # ahead of the LiDAR and its strap saddle
+cam_O = (x_lim - O0[0], PL_T + CAM_GAP - cxz((0, 0), CAM_STEM_Y, CAM_BACK)[1])  # stem's back edge CAM_GAP off the plate
+cP = lambda y, z: cxz(cam_O, y, z)
+assert cP(CAM_STEM_Y, CAM_STEM_FRONT)[1] >= PL_T + CAM_GAP, 'camera stem runs into the plate'
+assert M4_L - CW_T >= 6 and QTR_L - CW_T >= 6 and max(M4_L, QTR_L) - CW_T <= CAM_THREAD - 1, 'camera screws: too short or bottoming out'
+assert CW_HW >= CAM_M4_X + M4_D / 2 + 4 and CW_Y1 >= M4_D / 2 + 3.5, 'camera wall too small round the M4 holes'
+sigma_cam = CAM_G * 9.81 * G_LAND * cam_O[1] / (2 * CW_HW * CW_T**2 / 6)      # hard landing pushing the camera fore-aft
+assert SIGMA_LAYER_MPA / sigma_cam >= SF_MIN, f'camera wall stress {sigma_cam:.1f} MPa'
 
 for d in [d for d in app.documents if d.name.startswith('Huntsman payload')]:
     d.close(False)
@@ -179,7 +190,7 @@ def merge(comp):
 
 # ---- carrier
 car_occ = part('payload carrier'); c = car_occ.component
-xf = Ft[0] + LIP_T                                             # plate front end
+xf = cP(CAM_STEM_Y, CAM_STEM_FRONT)[0] + LIP_T                 # plate front end: just past the camera stem
 outline = [(xf, -FRONT_HW), (xf, FRONT_HW), (WING_X[0], FRONT_HW), (WING_X[0], WING_HW), (WING_X[1], WING_HW),
            (WING_X[1], BACK_HW), (PL_X_BACK, BACK_HW), (PL_X_BACK, -BACK_HW), (WING_X[1], -BACK_HW),
            (WING_X[1], -WING_HW), (WING_X[0], -WING_HW), (WING_X[0], -FRONT_HW)]
@@ -211,31 +222,39 @@ sk = sketch(c, 'xy', PL_T)
 for x0 in (BAT_X0 + RAIL_T, bat_x1):                           # battery rails, front and back
     box_xy(sk, x0 - RAIL_T, -RAIL_HW, x0, RAIL_HW, PL_T)
 extrude(c, sk, JOIN, RAIL_H, body=body)
-# camera cradle (as on Widow's leg mount; there the tray stood where our plate is)
-def slab(pts, w_out, w_in=0.0):
-    xz = lambda: poly(sketch(c, 'xz'), [(x, 0, z) for x, z in pts])
-    b = extrude(c, xz(), NEW, sym=2 * w_out).bodies.item(0)
-    if w_in:
-        combine(c, b, [extrude(c, xz(), NEW, sym=2 * w_in).bodies.item(0)], CUT)
-    return b
-Bb = mv(Ft, f_, -(CAM_BODY + CAM_FIT))
-slab([(Bk[0], 0), (Ft[0], 0), Ft, mv(Ft, f_, LIP_T), mv(mv(Ft, f_, LIP_T), u_, -(cH + E)), mv(Bk, u_, -(cH + E)), Bk], cL / 2 + END_T, cL / 2)
-slab([(Bk[0], 0), (Ft[0], 0), Ft, Bk], cL / 2 + END_T, cL / 2 - END_BLOCK)
-slab([(Ft[0], 0), (mv(Ft, f_, LIP_T)[0], 0), mv(Ft, f_, LIP_T), mv(mv(Ft, f_, LIP_T), u_, -cH), mv(Ft, u_, -cH), Ft], cL / 2 + END_T, cL / 2 - LIP)
-slab([Bb, mv(Bb, f_, -LIP_T), mv(mv(Bb, f_, -LIP_T), u_, -cH), mv(Bb, u_, -cH)], cL / 2 + END_T, cL / 2 - LIP)
+sk = sketch(c, 'xy', PL_T)
+for x0, x1 in ((BAT_X0 + 3.5, WING_X[0]), (WING_X[1], bat_x1 - STRAP_T)):   # ribs under the bridges outside the battery
+    for sy in (-1, 1):
+        box_xy(sk, x0, sy * rib_y0, x1, sy * WING_HW, PL_T)
+extrude(c, sk, JOIN, RIB_H, body=body)
+# camera wall: the camera's flat back bolts to its front face; it runs from the plate down past the M4 ears
+up = lambda p, z: (p[0] - (z - p[1]) * s_ / c_, z)               # slide along the wall (camera y) to print height z
+wall = [cP(CW_Y1, CAM_BACK), cP(CW_Y1, CAM_BACK - CW_T)]
+wall += [up(wall[1], PL_T / 2), up(wall[0], PL_T / 2)]
+extrude(c, poly(sketch(c, 'xz'), [(x, 0, z) for x, z in wall]), NEW, sym=2 * CW_HW)
 body = merge(c)
-p0 = mv(mv(Bk, u_, -(cH + 0.3)), f_, (cD - CAM_STRAP_W) / 2); p1 = mv(p0, f_, CAM_STRAP_W)
-extrude(c, poly(sketch(c, 'xz'), [(x, 0, z) for x, z in (p0, p1, mv(p1, u_, -CAM_STRAP_T), mv(p0, u_, -CAM_STRAP_T))]),
-        CUT, sym=cL + 2 * END_T + 2, body=body)               # camera strap slots through the end plates
-usb_x = Ft[0] - (CAM_USB + CAM_FIT / 2) * math.cos(t_)
+for (y_, cy), d in (((-CAM_M4_X, 0.0), M4_D), ((CAM_M4_X, 0.0), M4_D), ((0.0, CAM_QTR_Y), QTR_D)):
+    a, b_ = cP(cy, CAM_BACK + 1), cP(cy, CAM_BACK - CW_T - 1)
+    hole = c.bRepBodies.add(adsk.fusion.TemporaryBRepManager.get().createCylinderOrCone(
+        adsk.core.Point3D.create(cm(a[0]), cm(y_), cm(a[1])), cm(d / 2), adsk.core.Point3D.create(cm(b_[0]), cm(y_), cm(b_[1])), cm(d / 2)))
+    combine(c, body, [hole], CUT)
+usb = cP(CAM_STEM_Y, CAM_USB[1])
 sk = sketch(c, 'xy', -1)
-for sy in (-1, 1):
-    box_xy(sk, usb_x - 7, sy * 6, usb_x + 7, sy * 22, -1)      # camera USB-C windows (plug either side)
+box_xy(sk, usb[0] - 7, -14, usb[0] + 7, 14, -1)                # USB-C window (and the barrel jack's, so either way round works)
 box_xy(sk, x_c + 30, yb - 1, x_c + 52, yb + 19, -1)              # LiDAR cable slot, over the plug
 for x in (BAT_X0 + 3.5, bat_x1):                               # strap slots in front of and behind the battery
     for sy in (-1, 1):
         box_xy(sk, x - STRAP_T, sy * STRAP_Y - STRAP_W / 2, x, sy * STRAP_Y + STRAP_W / 2, -1)
 extrude(c, sk, CUT, PL_T + 2, body=body)
+corners = [(x + dx, sy * STRAP_Y + dy) for x in (BAT_X0 + 3.5, bat_x1) for sy in (-1, 1) for dx in (-STRAP_T, 0) for dy in (-STRAP_W / 2, STRAP_W / 2)]
+edges = adsk.core.ObjectCollection.create()
+for e in body.edges:                                           # round the slot corners: sharp notches crack CF nylon
+    a, b_ = e.startVertex.geometry, e.endVertex.geometry
+    if abs(a.x - b_.x) < 1e-4 and abs(a.y - b_.y) < 1e-4 and any(abs(a.x * 10 - cx) < 1e-3 and abs(a.y * 10 - cy) < 1e-3 for cx, cy in corners):
+        edges.add(e)
+assert edges.count == 16, f'found {edges.count} slot corner edges'
+fi = c.features.filletFeatures.createInput(); fi.edgeSetInputs.addConstantRadiusEdgeSet(edges, V(SLOT_R), True)
+c.features.filletFeatures.add(fi)
 sk = sketch(c, 'xy', -1)
 for x in CLAMP_X:
     for sy in (-1, 1):
@@ -289,12 +308,13 @@ extrude(c, circle(sketch(c, 'xy', pinch_seat), (0, -pinch_y, pinch_seat), SCREW_
 extrude(c, circle(sketch(c, 'xy', zs), (0, -pinch_y, zs), INSERT_D), CUT, cl_h - zs + 1, body=cl)   # insert, pressed in from the top
 clamp = c.bRepBodies.item(0); clamp.name = 'rod clamp'
 
+# the real camera's fit against the carrier is checked outside Fusion (STEP import + interference passes the add-in's 30 s): FEA/camera_fit.py
+
 OUT = os.path.join(HERE, '..', 'Huntsman', 'Printed Parts', 'Payload Carrier')
 os.makedirs(OUT, exist_ok=True)
 em = des.exportManager
-res = {'wall_stress_MPa': round(sigma_wall, 2), 'wall_sf': round(SIGMA_LAYER_MPA / sigma_wall, 1),
+res = {'wall_stress_MPa': round(sigma_wall, 2), 'camera_wall_stress_MPa': round(sigma_cam, 2), 'cam_origin_print_xz': [round(v, 2) for v in cam_O], 'strap_bridge_stress_MPa': round(sigma_bridge, 2), 'wall_sf': round(SIGMA_LAYER_MPA / sigma_wall, 1),
        'lidar_axis_flight_z': round(Z_PT - z_ax, 2), 'lidar_bottom_flight_z': round(Z_PT - z_ax - LID_D / 2, 2),
-       'cam_centre_print': [round(v, 2) for v in cam_c], 'cam_lens_print': [round(v, 2) for v in mv(Ft, u_, -cH / 2)],
        'battery_x': [BAT_X0, round(bat_x1, 2)], 'plate_front_x': round(xf, 2), 'clamp_h': round(cl_h, 2),
        'lidar_axis_x': x_c, 'lidar_base_print_y': yb, 'strap_print_y': y_c}
 for name, occ, bd in (('payload-carrier', car_occ, carrier), ('interface-box-plate', car_occ, ifb_plate), ('rod-clamp', cl_occ, clamp), ('lidar-strap', st_occ, strap)):
