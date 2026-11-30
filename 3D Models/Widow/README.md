@@ -74,20 +74,18 @@ The tip gap is 6.4 mm, so a full-weight hit at the outer point now stays clear o
 PETG is good for about 30 MPa, so the 1 g bumps sit right at its limit: it bends there, it doesn't shatter. Don't
 lift the drone by the guards. 1.7 g heavier per guard than the old one.
 
-**Battery straps.** The battery hangs in two 20 mm velcro straps (one at each tray end) that run under it through
-a window in each side rail and wrap round the rail above it. The first mounts cracked there: the rails were 2.4 mm
-thick with a 3 mm post at the inner end of each window. Rails are now 4.8 mm thick and 16 mm tall, start 4 mm further
-in (7 mm post), and the window corners are rounded. Use the velcro straps, not zip ties: a zip tie puts the same
-pull on 5 mm of rail instead of 20 and is easy to pull far tighter than a strap. FEA (`FEA/fea.py leg_mount`, held
-only at the 8 screws, strap pull where it wraps the rail, battery pressed on the floor; PETG-CF across layers 15 MPa):
+**Battery straps.** The battery hangs in two 20 mm velcro straps, one at each tray end. Each strap threads through a
+22 x 2.2 mm tunnel that runs across the whole floor, comes out under each side rail, and wraps round the battery. The
+older mounts ran the strap through a window in each rail, and that piece snapped every time: tightening the strap
+pulled the rail above the window off the floor, which pulls the print's layers apart. Now the strap turns round solid
+floor with the battery pressing on it from the other side, and the floor bends along its layers. Hand check in
+`landing_leg.py`: 50 N on each strap leg (hard pull plus a hard landing, EST) puts about 5 MPa in the floor, about 7
+times under PETG along its layers. FEA (`FEA/fea.py leg_mount`) still models the old windows and has not been re-run.
+The rails only keep the battery from sliding sideways now. Use velcro, not zip ties. Thread the strap's plain end
+first; check yours is under 2 mm thick.
 
-| Load | New: peak stress | New: safety factor | Old: peak stress | Old: safety factor |
-|---|---|---|---|---|
-| velcro pulled snug, 20 N a side (EST) | 5.2 MPa | 2.9 | 16.4 MPa | 0.9 |
-| 8 g hard landing on top of that (27 N a side) | 7.1 MPa | 2.1 | 22.2 MPa | 0.7 |
-| one zip tie pulled hard, 50 N a side (EST) | 13.9 MPa | 1.1 | 55.4 MPa | 0.3 |
-
-The old peak sat right at the 3 mm post, where they broke. Reprint: `landing-leg.gcode.3mf`, 138 g, 4 h 21 min.
+Print it in dry PAHT-CF (or PETG-CF), face on the bed as before, no supports (the tunnel top is a 22 mm bridge).
+Slice `landing-leg-mount.stl` and the 2 feet in Bambu Studio.
 
 ## Whole drone
 
