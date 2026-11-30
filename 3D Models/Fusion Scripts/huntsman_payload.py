@@ -12,8 +12,8 @@
 #                Turned so the cable leaves up and forward at CABLE_ANG: the plug stays under the plate, clear of
 #                the rod, and the cable goes up through a slot. Velodyne's 0 deg mark (opposite the cable) points
 #                down and back at the same angle.
-#   battery    - 6S 5200 across the drone behind the wall, 2 x 20 mm straps through the plate
-#   interface box (under the plate, velcro) and the 12 V step-down for the LiDAR (on top of the plate, between the rods)
+#   battery    - 6S 5200 across the drone behind the wall, 2 x 20 mm straps threaded through tunnels in pads on the plate
+#   interface box (under its own plate, 2 x M4 through its ears; connectors face back) and the 12 V step-down for the LiDAR (on top of the plate, between the rods)
 # At 271 mm the plate is too long for the X2D's 256 mm bed, so it is cut across behind the battery (SPLIT_X) into the
 # carrier and a separate interface-box plate. Each rides on the rods on its own clamps, so they need no joint.
 # Print coords: the plate's top (the rod side) on the bed, everything else grows up (= down in flight). x forward.
@@ -24,6 +24,9 @@ DAMP_Z = -46.2                              # EST (model): lowest point of the d
 FIT = 0.3
 PL_T, Z_PT = 4.0, -48.0                     # plate thickness; flight height of its top face (under the damper clamps)
 INSERT_D, INSERT_L, SCREW_D = 3.6, 4.0, 2.9  # M2.5 heat-set inserts (same EST as Widow) and M2.5 clearance
+# LiDAR top-cap strap: 2 x M3 x CAP_BOLT_L through the strap ears, the saddle and the plate, nyloc nut on the ear.
+# Screws into inserts at the saddle top would pull its 54 mm column apart across the layers; a through bolt squeezes it.
+M3_D, M3_HEAD_D, M3_HEAD_H, NUT_H, CAP_BOLT_L = 3.4, 6.0, 3.0, 2.4, 65.0
 # Puck LITE (Velodyne datasheet 63-9229 / 63-9286): body, base height, optical centre above the base, pins, 1/4-20
 LID_D, LID_H, LID_OPT = 103.3, 71.7, 37.8
 PIN_SP, PIN_HOLE = 88.9, 4.0                # 2 pins on the 90 deg line, 5/32 in (3.97 mm) steel dowels pressed in
@@ -36,14 +39,23 @@ CAP_A, CAP_W, CAP_T, EAR, EAR_H = 64.0, 12.0, 4.0, 9.0, 6.0   # top-cap strap: c
 # battery: PowerHobby 6S 5200 50C (listing: 133 x 43.5 x 49.5, 658 g), across the drone
 BAT_L, BAT_W, BAT_H, BAT_FIT = 133.0, 43.5, 49.5, 1.0
 BAT_X0 = -24.0                              # battery front face (x)
-RAIL_T, RAIL_H, RAIL_HW = 2.4, 12.0, 36.0
-STRAP_W, STRAP_T, STRAP_Y = 22.0, 3.5, 53.0  # 20 mm velcro straps, centred this far off the centre line
-RIB_H, SLOT_R = 6.0, 1.5                     # ribs under the strap bridges (the old 2-4 mm bridges snapped on a hard landing); slot corner radius
+RAIL_T, RAIL_H, RAIL_HW = 2.4, 12.0, 36.0   # battery rails, RAIL_H above the strap pads
+# Battery straps (20 mm velcro) thread through a tunnel in a pad under each end of the battery, front to back, and come
+# out at its front and back faces. Widow's strap windows (strap round a bridge of plastic) snapped every time; here the
+# strap turns round solid pad that the battery sits on, and the plate and pad bend along their layers.
+STRAP_W, STRAP_Y = 22.0, 53.0                # tunnel width; straps centred this far off the centre line
+TUNNEL_H, PAD_ROOF, PAD_SIDE = 2.2, 4.0, 3.0 # tunnel height (strap ~1.5 thick), roof over it (2.4 bent too much in FEA), pad wall each side
+STRAP_N = 50.0                               # strap leg pull: hard cinch + landing (EST)
 # plate outline: front part (LiDAR + camera), battery wings, back part (interface box)
-PL_X_BACK, WING_X, WING_HW, FRONT_HW, BACK_HW = -134.0, (-10.0, -76.0), 70.0, 56.0, 40.0
+PL_X_BACK, WING_X, WING_HW, FRONT_HW, BACK_HW = -170.0, (-10.0, -76.0), 70.0, 56.0, 58.0
 SPLIT_X, SPLIT_GAP = -76.5, 1.0                # cut between the carrier and the interface-box plate
 BED, BED_MARGIN = 256.0, 3.0                   # Bambu Lab X2D bed (main nozzle); room for a 3 mm brim
-IFB = (75.0, 53.0, 28.0)                    # EST: Velodyne interface box (y, x, z): measure it
+# Velodyne interface box (power in, Ethernet out, GPS), measured off its 1:1 drawing 50-6001 rev B (VLP-16 manual
+# 63-9243 rev F, fig. C-1): body 85 x 85, 31.7 tall with its base flange; 2 ears 108 tip to tip, holes 100 apart (~4.4).
+# Ears across the drone, Ethernet/power/GPS face back, the sensor cable gland faces forward. Tighten the rear clamps'
+# pinch screws before bolting the box on: it covers them.
+IFB, IFB_EARS, IFB_HOLE_SP, IFB_HOLE_D = (85.0, 85.0, 31.7), 108.0, 100.0, 4.5   # (y, x, z); M4 x 16 + nyloc
+IFB_X = SPLIT_X - SPLIT_GAP / 2 - 2.0 - IFB[1] / 2   # box centre (x): 2 mm behind the cut
 CLAMP_X = (-112.0, -40.0, 56.0)             # clamps on each rod, clear of the dampers (x 66-80) and the cable slot
 CL_L, CL_IN, CL_OUT, CL_TOP = 20.0, 7.5, 5.5, 2.5   # clamp length, wall toward the centre (pinch screw), outer wall, over the rod
 # Each clamp pinches its rod (a grub screw on the carbon rod would crush it): the inner wall is slit at the rod axis and
@@ -74,6 +86,9 @@ pin_d = ((PIN_SP / 2) * math.cos(a_c), (PIN_SP / 2) * math.sin(a_c))   # pins si
 wall_bot = z_ax + pin_d[1] + PIN_HOLE / 2 + 4
 y_c = yb + CAP_A                               # strap centre (print y)
 bat_x1 = BAT_X0 - BAT_W - BAT_FIT
+pad_h = TUNNEL_H + PAD_ROOF                    # battery sits this far above the plate, on the 2 pads
+pad_y0, pad_y1 = STRAP_Y - STRAP_W / 2 - PAD_SIDE, STRAP_Y + STRAP_W / 2 + PAD_SIDE
+cap_pocket = z_ax + EAR_H + NUT_H + 1.0 - CAP_BOLT_L   # head pocket in the plate's top face: 1 mm of bolt past the nut
 cl_w = ROD_D + FIT + CL_IN + CL_OUT
 cl_h = (ROD_Z + ROD_D / 2 + CL_TOP) - Z_PT     # clamp height above the plate's top face
 bore_z = ROD_Z - Z_PT                          # rod axis above the plate's top face (clamp coords)
@@ -91,21 +106,24 @@ assert abs(LANYARD_X - BAT_X0) >= RAIL_T + LANYARD_D / 2 + 2 and abs(LANYARD_X -
 assert ROD_Y - (ROD_D + FIT) / 2 - CL_IN - LANYARD_Y - LANYARD_D / 2 >= 2, 'lanyard holes under the clamps'
 assert WALL_HW >= pin_d[0] + PIN_HOLE / 2 + 4, 'pin holes too close to the wall edge'
 assert x_c - R_L - EAR >= BAT_X0 + RAIL_T + 1, 'LiDAR strap saddle runs into the battery rail'
-assert LID_X0 >= BAT_X0 + 3.5 + 2 and x_c - WALL_HW >= BAT_X0 + 3.5 + 1, 'LiDAR or its wall runs into the battery strap'
+assert LID_X0 >= BAT_X0 + RAIL_T + 2 and x_c - WALL_HW >= BAT_X0 + RAIL_T + 1, 'LiDAR or its wall runs into the battery strap'
+assert 0 <= cap_pocket <= PL_T - 1.5, f'cap bolt length wrong for the saddle: head pocket {cap_pocket:.1f} mm'
+assert math.hypot(x_c - R_L - EAR / 2 - LANYARD_X, y_c - LANYARD_Y) >= M3_HEAD_D / 2 + LANYARD_D / 2 + 1.5, 'cap bolt head hits a lanyard hole'
 assert z_ax - (LID_D / 2 + CONN) * math.cos(a_c) >= PL_T + 1, 'LiDAR plug hits the plate'
 assert LID_H - 14.8 <= CAP_A - CAP_W / 2 and CAP_A + CAP_W / 2 <= LID_H - 1, 'strap must sit on the top cap, off the scan window'
-assert EAR >= INSERT_D + 2 * 2.4 and z_ax - PL_T >= INSERT_L + 2, 'strap saddle ears too small for the inserts'
-assert WING_X[0] >= BAT_X0 + 3.5 + 2 and WING_X[1] <= bat_x1 - STRAP_T - 2, 'battery wings too short for the straps'
-assert STRAP_Y - STRAP_W / 2 >= ROD_Y + (ROD_D + FIT) / 2 + CL_OUT + 1, 'strap slots run into the clamps'
-assert STRAP_Y + STRAP_W / 2 <= WING_HW - 2, 'strap slots too close to the wing edge'
-# strap bridges (the strip between a slot and the wing's end): half the battery at G_LAND on each, mid-span, across the layers
-rib_y0 = STRAP_Y - STRAP_W / 2 - 3
-M_b = BAT_G * 9.81 * G_LAND / 2 * STRAP_W / 4
-sigma_bridge = max(M_b / (b * (PL_T + RIB_H)**2 / 6) for b in (WING_X[0] - (BAT_X0 + 3.5), bat_x1 - STRAP_T - WING_X[1]))
-assert SIGMA_LAYER_MPA / sigma_bridge >= SF_MIN, f'strap bridge stress {sigma_bridge:.1f} MPa'
-assert x_c - WALL_HW >= WING_X[0] + 1 and LID_X0 >= WING_X[0] and y_c + CAP_W / 2 <= rib_y0 - 2, 'front rib runs into the LiDAR or its wall/saddle'
-assert PL_X_BACK <= SPLIT_X - SPLIT_GAP / 2 - IFB[1] - 2, 'interface box does not fit on its plate'
-assert SPLIT_X + SPLIT_GAP / 2 <= bat_x1 - STRAP_T - 4 and WING_X[1] >= SPLIT_X + SPLIT_GAP / 2, 'cut must leave 4 mm behind the strap slot, wings on the carrier'
+assert EAR >= M3_D + 2 * 2.4, 'strap saddle ears too small for the cap bolts'
+assert WING_X[0] >= BAT_X0 + RAIL_T + 2 and WING_X[1] <= bat_x1 - RAIL_T - 2, 'battery wings too short for the rails'
+assert pad_y0 >= ROD_Y + 2.6 + 1, 'strap pads run over the clamp screw counterbores'
+assert pad_y1 <= WING_HW and pad_y1 >= BAT_L / 2, 'strap pads off the wing, or the battery end hangs off its pad'
+assert x_c - WALL_HW >= WING_X[0] + 1 and LID_X0 >= WING_X[0] and y_c + CAP_W / 2 <= pad_y0 - 2, 'LiDAR, its wall or saddle runs into a strap pad'
+# plate + pad between the tunnel mouths: strap pulls at each mouth, battery pushes over its depth (along the layers)
+t0, t1 = PL_T - (PL_T + pad_h) / 2, PL_T + TUNNEL_H - (PL_T + pad_h) / 2
+w_pad = ((STRAP_W + 2 * PAD_SIDE) * (PL_T + pad_h)**3 / 12 - STRAP_W * (t1**3 - t0**3) / 3) / ((PL_T + pad_h) / 2)
+sigma_pad = STRAP_N * (BAT_W + BAT_FIT) / 4 / w_pad
+assert SIGMA_LAYER_MPA / sigma_pad >= SF_MIN, f'strap pad stress {sigma_pad:.1f} MPa'
+assert PL_X_BACK <= IFB_X - IFB[1] / 2 - 2 and BACK_HW >= IFB_EARS / 2 + 2, 'interface box does not fit on its plate'
+assert IFB_HOLE_SP / 2 - IFB_HOLE_D / 2 - 3.5 >= ROD_Y + (ROD_D + FIT) / 2 + CL_OUT, 'interface box bolt heads run into the rod clamps'
+assert SPLIT_X + SPLIT_GAP / 2 <= bat_x1 - RAIL_T - 2 and WING_X[1] >= SPLIT_X + SPLIT_GAP / 2, 'cut must leave 2 mm behind the back rail, wings on the carrier'
 assert all(abs(x - SPLIT_X) >= CL_L / 2 + 6 for x in CLAMP_X), 'a clamp straddles the cut'
 # LiDAR wall: the sensor's weight under a hard landing bends the wall root (layers run across it)
 M = LID_G * 9.81 * G_LAND * (LID_H / 2)
@@ -211,22 +229,17 @@ extrude(c, sk, CUT, sym=2 * (-yb + WALL_T + 1), body=body)
 # top-cap strap saddle: a block down to the LiDAR axis with the cap's half-circle cut out, 2 inserts in its ears
 sad = extrude(c, box_xy(sketch(c, 'xy', PL_T), x_c - R_L - EAR, -CAP_W / 2, x_c + R_L + EAR, CAP_W / 2, PL_T), NEW, z_ax - PL_T).bodies.item(0)
 extrude(c, circle(sketch(c, 'xz'), (x_c, 0, z_ax), 2 * R_L), CUT, sym=CAP_W + 2, body=sad)
-sk = sketch(c, 'xy', z_ax - INSERT_L - 1)
-for k in (-1, 1):
-    circle(sk, (x_c + k * (R_L + EAR / 2), 0, z_ax - INSERT_L - 1), INSERT_D)
-extrude(c, sk, CUT, INSERT_L + 2, body=sad)
 mi = adsk.core.Matrix3D.create(); mi.translation = adsk.core.Vector3D.create(0, cm(y_c), 0)
 coll = adsk.core.ObjectCollection.create(); coll.add(sad)
 m = c.features.moveFeatures.createInput2(coll); m.defineAsFreeMove(mi); c.features.moveFeatures.add(m)
 sk = sketch(c, 'xy', PL_T)
 for x0 in (BAT_X0 + RAIL_T, bat_x1):                           # battery rails, front and back
     box_xy(sk, x0 - RAIL_T, -RAIL_HW, x0, RAIL_HW, PL_T)
-extrude(c, sk, JOIN, RAIL_H, body=body)
+extrude(c, sk, JOIN, pad_h + RAIL_H, body=body)
 sk = sketch(c, 'xy', PL_T)
-for x0, x1 in ((BAT_X0 + 3.5, WING_X[0]), (WING_X[1], bat_x1 - STRAP_T)):   # ribs under the bridges outside the battery
-    for sy in (-1, 1):
-        box_xy(sk, x0, sy * rib_y0, x1, sy * WING_HW, PL_T)
-extrude(c, sk, JOIN, RIB_H, body=body)
+for sy in (-1, 1):                                             # strap pads: the battery's ends sit on them
+    box_xy(sk, bat_x1, sy * pad_y0, BAT_X0, sy * pad_y1, PL_T)
+extrude(c, sk, JOIN, pad_h, body=body)
 # camera wall: the camera's flat back bolts to its front face; it runs from the plate down past the M4 ears
 up = lambda p, z: (p[0] - (z - p[1]) * s_ / c_, z)               # slide along the wall (camera y) to print height z
 wall = [cP(CW_Y1, CAM_BACK), cP(CW_Y1, CAM_BACK - CW_T)]
@@ -242,19 +255,20 @@ usb = cP(CAM_STEM_Y, CAM_USB[1])
 sk = sketch(c, 'xy', -1)
 box_xy(sk, usb[0] - 7, -14, usb[0] + 7, 14, -1)                # USB-C window (and the barrel jack's, so either way round works)
 box_xy(sk, x_c + 30, yb - 1, x_c + 52, yb + 19, -1)              # LiDAR cable slot, over the plug
-for x in (BAT_X0 + 3.5, bat_x1):                               # strap slots in front of and behind the battery
-    for sy in (-1, 1):
-        box_xy(sk, x - STRAP_T, sy * STRAP_Y - STRAP_W / 2, x, sy * STRAP_Y + STRAP_W / 2, -1)
 extrude(c, sk, CUT, PL_T + 2, body=body)
-corners = [(x + dx, sy * STRAP_Y + dy) for x in (BAT_X0 + 3.5, bat_x1) for sy in (-1, 1) for dx in (-STRAP_T, 0) for dy in (-STRAP_W / 2, STRAP_W / 2)]
-edges = adsk.core.ObjectCollection.create()
-for e in body.edges:                                           # round the slot corners: sharp notches crack CF nylon
-    a, b_ = e.startVertex.geometry, e.endVertex.geometry
-    if abs(a.x - b_.x) < 1e-4 and abs(a.y - b_.y) < 1e-4 and any(abs(a.x * 10 - cx) < 1e-3 and abs(a.y * 10 - cy) < 1e-3 for cx, cy in corners):
-        edges.add(e)
-assert edges.count == 16, f'found {edges.count} slot corner edges'
-fi = c.features.filletFeatures.createInput(); fi.edgeSetInputs.addConstantRadiusEdgeSet(edges, V(SLOT_R), True)
-c.features.filletFeatures.add(fi)
+sk = sketch(c, 'xy', PL_T)
+for sy in (-1, 1):
+    box_xy(sk, bat_x1 - 1, sy * (STRAP_Y - STRAP_W / 2), BAT_X0 + 1, sy * (STRAP_Y + STRAP_W / 2), PL_T)
+extrude(c, sk, CUT, TUNNEL_H, body=body)                       # strap tunnels through the pads, front to back (22 mm bridge on top)
+sk = sketch(c, 'xy', -1)
+for k in (-1, 1):
+    circle(sk, (x_c + k * (R_L + EAR / 2), y_c, -1), M3_D)
+extrude(c, sk, CUT, z_ax + 2, body=body)                       # cap bolts: through the plate and the saddle
+if cap_pocket > 0:
+    sk = sketch(c, 'xy', -1)
+    for k in (-1, 1):
+        circle(sk, (x_c + k * (R_L + EAR / 2), y_c, -1), M3_HEAD_D + 0.4)
+    extrude(c, sk, CUT, cap_pocket + 1, body=body)             # their heads, sunk into the plate's top face
 sk = sketch(c, 'xy', -1)
 for x in CLAMP_X:
     for sy in (-1, 1):
@@ -263,6 +277,7 @@ for x in CLAMP_X:
         circle(sk, (x, sy * (ROD_Y - pinch_y), -1), PINCH_HEAD + 0.4)   # pinch screw goes in (head and key) through here
 for sy in (-1, 1):
     circle(sk, (LANYARD_X, sy * LANYARD_Y, -1), LANYARD_D)     # safety cord
+    circle(sk, (IFB_X, sy * IFB_HOLE_SP / 2, -1), IFB_HOLE_D)   # interface box ears
 extrude(c, sk, CUT, PL_T + 2, body=body)                       # M2.5 x 8 up through the plate into the clamps
 sk = sketch(c, 'xy', PL_T - 1.8)
 for x in CLAMP_X:
@@ -285,8 +300,8 @@ extrude(c, box_xy(sketch(c, 'xy', PL_T - 10), x_c - R_L - EAR - 2, -CAP_W, x_c +
 extrude(c, circle(sketch(c, 'xz'), (x_c, 0, z_ax), 2 * R_L), CUT, sym=CAP_W + 2, body=st)
 sk = sketch(c, 'xy', z_ax - 1)
 for k in (-1, 1):
-    circle(sk, (x_c + k * (R_L + EAR / 2), 0, z_ax - 1), SCREW_D)
-extrude(c, sk, CUT, EAR_H + 2, body=st)                        # 2 x M2.5 x 10 up into the saddle
+    circle(sk, (x_c + k * (R_L + EAR / 2), 0, z_ax - 1), M3_D)
+extrude(c, sk, CUT, EAR_H + 2, body=st)                        # the 2 cap bolts, nyloc nut on top of each ear
 mi = adsk.core.Matrix3D.create(); mi.translation = adsk.core.Vector3D.create(0, cm(y_c), 0)
 coll = adsk.core.ObjectCollection.create(); coll.add(st)
 m = c.features.moveFeatures.createInput2(coll); m.defineAsFreeMove(mi); c.features.moveFeatures.add(m)
@@ -313,7 +328,7 @@ clamp = c.bRepBodies.item(0); clamp.name = 'rod clamp'
 OUT = os.path.join(HERE, '..', 'Huntsman', 'Printed Parts', 'Payload Carrier')
 os.makedirs(OUT, exist_ok=True)
 em = des.exportManager
-res = {'wall_stress_MPa': round(sigma_wall, 2), 'camera_wall_stress_MPa': round(sigma_cam, 2), 'cam_origin_print_xz': [round(v, 2) for v in cam_O], 'strap_bridge_stress_MPa': round(sigma_bridge, 2), 'wall_sf': round(SIGMA_LAYER_MPA / sigma_wall, 1),
+res = {'wall_stress_MPa': round(sigma_wall, 2), 'camera_wall_stress_MPa': round(sigma_cam, 2), 'cam_origin_print_xz': [round(v, 2) for v in cam_O], 'strap_pad_stress_MPa': round(sigma_pad, 2), 'cap_bolt_pocket_mm': round(cap_pocket, 2), 'battery_lowered_mm': pad_h, 'wall_sf': round(SIGMA_LAYER_MPA / sigma_wall, 1),
        'lidar_axis_flight_z': round(Z_PT - z_ax, 2), 'lidar_bottom_flight_z': round(Z_PT - z_ax - LID_D / 2, 2),
        'battery_x': [BAT_X0, round(bat_x1, 2)], 'plate_front_x': round(xf, 2), 'clamp_h': round(cl_h, 2),
        'lidar_axis_x': x_c, 'lidar_base_print_y': yb, 'strap_print_y': y_c}

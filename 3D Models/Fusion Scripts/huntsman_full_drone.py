@@ -26,8 +26,8 @@ PARTS = {
     # OAK-D from Luxonis' enclosure STEP as 2 blocks, 0.1 mm off the wall (camera coords: x across, y up, z forward; real fit: FEA/camera_fit.py), 115 g split by size
     'camera Luxonis OAK-D lens bar':     ('cam', (32.9, 110, 24), (0, 0, -8.45), 75),
     'camera Luxonis OAK-D stem':         ('cam', (27.4, 50, 30.4), (0, -27.2, -11.2), 40),
-    'power battery 6S 5200 mAh':         ('box', (43.5, 133, 49.5), ((BAT_X0 + BAT_X1 + 1) / 2, 0, Z_PT - 4 - 24.75), 658),  # listing
-    'lidar Velodyne interface box':      ('box', (53, 75, 28), (-102.5, 0, Z_PT - 4 - 14), 80),        # EST size and weight
+    'power battery 6S 5200 mAh':         ('box', (43.5, 133, 49.5), ((BAT_X0 + BAT_X1 + 1) / 2, 0, Z_PT - 4 - 6.2 - 24.75), 658),  # listing; sits on the 6.2 mm strap pads
+    'lidar Velodyne interface box':      ('box', (85, 85, 31.7), (-121.5, 0, Z_PT - 4 - 15.85), 80),   # Velodyne drawing 50-6001; weight EST
     'power step-down 12V (LiDAR)':       ('box', (45, 26, 14), (-102.0, 0, Z_PT + 7), 25),             # EST, on top of the interface-box plate
     'flight controller foam mount':      ('box', (75, 46, 6), (0, 0, TOP + 3), 8),
     'flight controller Pixhawk 6X Mini': ('box', (72.8, 43.4, 31), (0, 0, TOP + 6 + 15.5), 54.49),    # measured, baseboard + FMU
