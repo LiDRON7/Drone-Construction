@@ -59,7 +59,7 @@ Inserts for one drone: 8 + 4 (mount) + 2 x 4 (feet) = **20**.
 
 **Propeller guards** are the same style as Huntsman's: a 2 mm hub under the motor, four T-section struts with wide
 roots, and a ring with a solid band at the prop tips, a lip round its top edge, a diagonal lattice below and a fin at
-each strut end. One piece, 1 h 26 min, PETG, 3 walls 15 % infill (`propeller-guard.gcode.3mf`). FEA (`FEA/fea.py
+each strut end. One piece, 1 h 28 min, PETG, 4 walls 25 % infill (`propeller-guard.gcode.3mf`). FEA (`FEA/fea.py
 widow_guard`, results in `FEA/`) against the old solid-ring guard, same loads:
 
 | Load on one guard | New: ring moves toward prop | New: peak stress | Old: ring moves toward prop | Old: peak stress |
@@ -74,18 +74,32 @@ The tip gap is 6.4 mm, so a full-weight hit at the outer point now stays clear o
 PETG is good for about 30 MPa, so the 1 g bumps sit right at its limit: it bends there, it doesn't shatter. Don't
 lift the drone by the guards. 1.7 g heavier per guard than the old one.
 
-**Battery straps.** The battery hangs in two 20 mm velcro straps, one at each tray end. Each strap threads through a
-22 x 2.2 mm tunnel that runs across the whole floor, comes out under each side rail, and wraps round the battery. The
-older mounts ran the strap through a window in each rail, and that piece snapped every time: tightening the strap
-pulled the rail above the window off the floor, which pulls the print's layers apart. Now the strap turns round solid
-floor with the battery pressing on it from the other side, and the floor bends along its layers. Hand check in
-`landing_leg.py`: 50 N on each strap leg (hard pull plus a hard landing, EST) puts about 5 MPa in the floor, about 7
-times under PETG along its layers. FEA (`FEA/fea.py leg_mount`) still models the old windows and has not been re-run.
-The rails only keep the battery from sliding sideways now. Use velcro, not zip ties. Thread the strap's plain end
-first; check yours is under 2 mm thick.
+**Battery straps.** The battery sits on two pads, one at each tray end, and hangs in two 20 mm velcro straps. Each
+strap threads through a 22 x 2.2 mm tunnel in its pad, across the drone, comes out right at the battery's sides
+(the rails have a gap there) and wraps round the battery, like Huntsman's. The older mounts ran the strap through a
+window in each rail, and that piece snapped every time: tightening the strap pulled the rail above the window off the
+floor, which pulls the print's layers apart. Now the strap turns round a solid 4 mm pad roof with the battery
+pressing on it. The battery sits 6.2 mm lower than before. Use velcro, not zip ties; thread the plain end first and
+check your strap is under 2 mm thick.
 
-Print it in dry PAHT-CF (or PETG-CF), face on the bed as before, no supports (the tunnel top is a 22 mm bridge).
-Slice `landing-leg-mount.stl` and the 2 feet in Bambu Studio.
+FEA (`FEA/fea.py leg_mount`, held only at the 8 screws; stress pulling layers apart against 15 MPa, PETG-CF across
+layers, conservative; PAHT-CF's data sheet gives 47 MPa across layers):
+
+| Load | Across layers, new | Safety factor, new | Old windows |
+|---|---|---|---|
+| velcro pulled snug, 20 N a side (EST) | 3.2 MPa | 4.7 | 2.9 |
+| 8 g hard landing on top of that (27 N a side) | 4.0 MPa | 3.7 | 2.1 |
+| strap pulled as hard as a hand can, 50 N a side (EST) | 7.9 MPa | 1.9 (3.1 in PAHT-CF at 25) | 1.1 |
+
+The 50 N peak sits at the root of a short rail stub, not on anything that carries the strap. A first version with a
+2.4 mm pad roof bent too much (14.6 MPa in the roof at 50 N), so the roof is 4 mm.
+
+**Printing.** Print the mount and feet in dry PAHT-CF: `landing-leg.gcode.3mf` (mount + 2 feet, Bambu PAHT-CF X2D
+preset, 6 walls, 40 % gyroid, Engineering plate with glue, no supports), 123 g, 6 h 4 min. The leg and skid clamps
+are split clamps: PAHT-CF is about twice as stiff as PETG, so they take more torque to close but still close well
+within what it can bend. Its shrink differs from PETG though, so print `Huntsman/.../Fit Test/paht-cf-clamp-check.gcode.3mf`
+(one foot + one Huntsman rod clamp, 1 h 20 min) first and check a tube and the skid slide in and clamp. Guards:
+`propeller-guard.gcode.3mf`, Generic PETG, 4 walls 25 %, 35 g, 1 h 28 min, print it 6 times.
 
 ## Whole drone
 

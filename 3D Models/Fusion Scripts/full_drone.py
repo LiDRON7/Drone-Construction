@@ -118,7 +118,7 @@ ct, st = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
 cam_at = lambda k: (CAM_C[0] + k*ct, 0, BP_Z - CAM_C[1] - k*st)   # k mm forward along the camera axis from the pocket centre
 add('camera Luxonis OAK-D Pro', 'box', (14.28, 96.96, 29.45), cam_at((23.55 - 14.28)/2 - 0.2), 77.69, ry=TILT)        # body; 89.69 g measured in all
 add('camera Luxonis OAK-D Pro heatsink', 'box', (8.87, 79, 25), cam_at((23.55 - 8.87)/2 - 0.2 - 14.28), 12, ry=TILT)   # fins stop ~9 mm from each end (photo); split EST
-add('power battery 3S 5500mAh LiPo', 'box', (135.4, 43.2, 31.1), (BATT_X, 0, BP_Z - FL_T - 31.1/2), 361.98)    # measured; x is the balance trim
+add('power battery 3S 5500mAh LiPo', 'box', (135.4, 43.2, 31.1), (BATT_X, 0, BP_Z - FL_T - 6.2 - 31.1/2), 361.98)    # measured; x is the balance trim; sits on the 6.2 mm strap pads
 # self-check: rays over the camera's view (OAK-D Pro stereo 80 x 55 deg, spec sheet). No prop or arm may show;
 # the guard rings may nick the top corners (GUARD_MAX % of the view): fixed, close pixels the software masks.
 HFOV, VFOV, GUARD_MAX = 80.0, 55.0, 3.0

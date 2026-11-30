@@ -4,7 +4,7 @@
 # The battery plate (the hexagon under the bottom star) only has screws at the two leg spots (2 squares of 4 x M3),
 # so one printed part takes all 8:
 #   mount - plate on both squares, a socket for each leg tube leaning out LEAN deg, and a battery tray between them
-#           (battery held by 2 x 20 mm straps that go under the floor, up slots outside the rails). Every screw goes into an M2.5 heat-set insert.
+#           (battery held by 2 x 20 mm straps threaded through tunnels in 2 pads it sits on). Every screw goes into an M2.5 heat-set insert.
 #   nose  - cradle for the OAK-D Pro camera on the front of the tray, looking forward and TILT deg down, out of the gap
 #           between the two front arms, inside the guards' reach. Camera goes in from below, a 15 mm strap under it holds it.
 #   foot  - straight T: socket for the leg tube on a barrel the skid tube slides through (print 2). It turns on the
@@ -34,11 +34,11 @@ BAT_W, BAT_L, BAT_H = 43.21, 135.41, 31.11   # measured 3S 5500 mAh
 TRAY_X, NECK_X = 48.0, 16.0             # tray ends reach x = +-TRAY_X; narrow neck up to NECK_X (rails long enough for closed strap windows)
 RAIL_T, RAIL_H = 4.8, 16.0              # rails only keep the battery from sliding sideways now: no strap through them
 RAIL_X0 = 12.0                          # rails start here (past the neck, clear of the leg gussets)
-# Battery straps (20 mm velcro, one per tray end) thread through a tunnel across the whole floor, coming out under each
-# rail's outer face. Strap windows through the rails snapped every time: the strap pulled the rail above the window off
-# the floor, across the layers. Now the strap turns round solid floor that the battery presses on, and the floor bends
-# along its layers with the tunnel near its middle, where bending stress is lowest.
-STRAP_W, TUNNEL_Z0, TUNNEL_H = 22.0, 1.8, 2.2   # tunnel width along x, its floor above the drone face, height (strap ~1.5 thick)
+# Battery straps (20 mm velcro, one per tray end) thread through a tunnel in a pad on the floor, across the drone, and
+# come out right at the battery's sides (the rails have a gap there), like Huntsman's. Strap windows through the rails
+# snapped every time: the strap pulled the rail above the window off the floor, across the layers. Now the strap turns
+# round solid pad that the battery sits on, and the floor and pad bend along their layers.
+STRAP_W, TUNNEL_H, PAD_ROOF, PAD_SIDE = 22.0, 2.2, 4.0, 3.0   # tunnel width along x, height (strap ~1.5 thick), roof over it (2.4 bent too much in FEA), pad wall each side
 STRAP_X0 = 17.5                         # tunnel starts this far out along x
 STRAP_N, SIGMA_INLAYER_MPA = 50.0, 35.0 # strap leg pull, hard cinch + landing (EST, FEA used 20-33 N); PETG bent along layers (conservative)
 # 2 orange M3 button-head screws stick out of the battery plate under the tray ends, on the centre line near each tip
@@ -113,16 +113,17 @@ cam_c = mv(mv(Bk, f_, cD / 2), u_, -cH / 2)                             # camera
 nose_sigma = CAM_G * 9.81 * G_CRASH * (cam_c[0] - TRAY_X) / ((cL + 2 * END_T) * NOSE_T**2 / 6)
 assert SIGMA_LAYER_MPA / nose_sigma >= SF_MIN, f'camera nose stress {nose_sigma:.1f} MPa'
 assert FL_T - POCKET_H >= 2.4, 'tray floor too thin over the screw pockets'
-end_y = rail_in + RAIL_T                                        # tray end edge = rail outer face: the strap comes out there
+end_y = rail_in + RAIL_T                                        # tray end edge = rail outer face
 pocket_x0 = SCREW_X - SCREW_SLOT - POCKET_D / 2                 # inner end of the orange-screw pockets (face against the drone)
 assert STRAP_X0 >= NECK_X + 1 and pocket_x0 - (STRAP_X0 + STRAP_W) >= 2, 'strap tunnel runs off the tray end or into a screw pocket'
 assert STRAP_X0 >= HOLE_X / 2 + INSERT_D / 2 + 2, 'strap tunnel runs into a plate insert'
-assert TUNNEL_Z0 >= 1.6 and FL_T - TUNNEL_Z0 - TUNNEL_H >= 2.0, 'skins round the strap tunnel too thin'
-# floor between the tunnel mouths: strap pulls up at each mouth, battery pushes down over its width; strips across x summed
-t0, t1 = TUNNEL_Z0 - FL_T / 2, TUNNEL_Z0 + TUNNEL_H - FL_T / 2     # tunnel top/bottom from the floor's mid-plane
-tunnel_w = STRAP_W * (FL_T**3 / 12 - (t1**3 - t0**3) / 3) / (FL_T / 2)   # section modulus of the floor with the tunnel taken out
-strips = [(STRAP_X0 - NECK_X) * FL_T**2 / 6, tunnel_w, (pocket_x0 - STRAP_X0 - STRAP_W) * FL_T**2 / 6, (TRAY_X - pocket_x0) * (FL_T - POCKET_H)**2 / 6]
-strap_sigma = STRAP_N * (rail_in + RAIL_T - BAT_W / 4) / sum(strips)
+pad_h = TUNNEL_H + PAD_ROOF                                     # battery sits this far above the floor, on the 2 pads
+pad_x0, pad_x1 = STRAP_X0 - PAD_SIDE, STRAP_X0 + STRAP_W + PAD_SIDE
+assert pad_x0 >= RAIL_X0 + 2 and pad_x1 <= TRAY_X - 2, 'rails must keep a stub each side of the strap gap'
+# floor + pad between the tunnel mouths: strap pulls up at each mouth, battery pushes down over its width
+h = FL_T + pad_h; t0, t1 = FL_T - h / 2, FL_T + TUNNEL_H - h / 2
+w_pad = ((pad_x1 - pad_x0) * h**3 / 12 - STRAP_W * (t1**3 - t0**3) / 3) / (h / 2)
+strap_sigma = STRAP_N * (rail_in - BAT_W / 4) / w_pad
 assert SIGMA_INLAYER_MPA / strap_sigma >= SF_MIN, f'tray floor under the strap {strap_sigma:.1f} MPa'
 assert NOSE_T - POCKET_H >= 2.4, 'nose plate too thin over the front screw pocket'
 assert SOCK_WALL >= 2.4 and SKID_WALL >= 2.4 and BOT_WALL >= 1.2 and RAIL_T >= 1.6, 'walls under the FDM minimum'
@@ -253,8 +254,13 @@ extrude(c, sk, JOIN, FL_T, body=body)                                           
 sk = sketch(c, 'xy', FL_T)
 for sx in (-1, 1):
     for sy in (-1, 1):
-        box_xy(sk, sx * RAIL_X0, sy * rail_in, sx * TRAY_X, sy * (rail_in + RAIL_T), FL_T)
+        for x0, x1 in ((RAIL_X0, STRAP_X0 - 1), (STRAP_X0 + STRAP_W + 1, TRAY_X)):   # gap where the strap comes up the battery's side
+            box_xy(sk, sx * x0, sy * rail_in, sx * x1, sy * (rail_in + RAIL_T), FL_T)
 extrude(c, sk, JOIN, RAIL_H, body=body)                                                                   # side rails
+sk = sketch(c, 'xy', FL_T)
+for sx in (-1, 1):
+    box_xy(sk, sx * pad_x0, -rail_in, sx * pad_x1, rail_in, FL_T)
+extrude(c, sk, JOIN, pad_h, body=body)                                                                    # strap pads
 for side in (-1, 1):
     sock, cutters = leaning_socket(c, body, side * LEG_Y, FL_T, side, 0.0, 1.0)
     gus = cone(c, FL_T, GUS_R, FL_T + GUS_H, sock_od / 2 - 0.2, None, side * LEG_Y, side * (LEG_Y + GUS_H * ta))
@@ -289,11 +295,11 @@ for sx in (-1, 1):
         for side in (-1, 1):
             circle(sk, (sx * HOLE_X / 2, side * LEG_Y + sy * HOLE_Y / 2, -1), INSERT_D)
 extrude(c, sk, CUT, INSERT_L + 1.5, body=body)                          # insert holes in the face against the plate: M2.5 x 6 from above
-sk = sketch(c, 'xy', TUNNEL_Z0)
+sk = sketch(c, 'xy', FL_T)
 for sx in (-1, 1):
     x0, x1 = sorted((sx * STRAP_X0, sx * (STRAP_X0 + STRAP_W)))
-    box_xy(sk, x0, -end_y - 1, x1, end_y + 1, TUNNEL_Z0)
-extrude(c, sk, CUT, TUNNEL_H, body=body)                        # strap tunnels across the whole floor (22 mm bridge on top)
+    box_xy(sk, x0, -rail_in - 1, x1, rail_in + 1, FL_T)
+extrude(c, sk, CUT, TUNNEL_H, body=body)                        # strap tunnels through the pads, across the drone (22 mm bridge on top)
 sk = sketch(c, 'xy', -1)
 for sx in (-1, 1):                                              # pockets for the orange screw heads: a slot along x
     x0, x1, r = sx * SCREW_X - SCREW_SLOT, sx * SCREW_X + SCREW_SLOT + (POCKET_FWD if sx > 0 else 0.0), POCKET_D / 2
@@ -336,7 +342,7 @@ OUT = os.path.join(HERE, '..', 'Widow', 'Printed Parts', 'Landing Leg')
 os.makedirs(OUT, exist_ok=True)
 em = des.exportManager
 res = {'socket_stress_MPa': round(sigma, 2), 'socket_sf': round(SIGMA_LAYER_MPA / sigma, 1),
-       'leg_y_mm': round(LEG_Y, 2), 'strap_floor_MPa': round(strap_sigma, 2), 'strap_floor_sf': round(SIGMA_INLAYER_MPA / strap_sigma, 1),'nose_stress_MPa': round(nose_sigma, 2), 'cam_centre_print_mm': [round(cam_c[0], 2), round(cam_c[1], 2)],
+       'leg_y_mm': round(LEG_Y, 2), 'strap_pad_MPa': round(strap_sigma, 2), 'strap_pad_sf': round(SIGMA_INLAYER_MPA / strap_sigma, 1), 'battery_raised_mm': pad_h, 'nose_stress_MPa': round(nose_sigma, 2), 'cam_centre_print_mm': [round(cam_c[0], 2), round(cam_c[1], 2)],
        'cam_lens_print_mm': [round(v, 2) for v in mv(Ft, u_, -cH / 2)], 'foot_floor_mm': round(zb + FOOT_S0, 2), 'tube_l_mm': tube_l}
 for name, occ, bd in (('landing-leg-mount', mount_occ, mount), ('landing-leg-foot', foot_occ, foot)):
     assert occ.component.bRepBodies.count == 1 and bd.lumps.count == 1, f'{name} is not one solid'
