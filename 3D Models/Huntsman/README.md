@@ -55,7 +55,7 @@ heat and holds screws better. Dry it before printing (it soaks up water fast her
 | Propeller guard (x6, 2 halves each) | PETG | 58.2 each | one 13" prop each | its hub sits under the motor: the motor's 3 screws (3 mm longer than stock) hold both halves; halves joined at the ring by 1 x M2.5 x 12 into 1 insert in the right half |
 
 **Print the fit test first** (none of Huntsman's numbers are checked on the real drone yet):
-`Payload Carrier/Fit Test/huntsman-fit-test.gcode.3mf`, PLA, 157 g, 5 h 13 min. It holds pieces cut out of the real
+`Payload Carrier/Fit Test/huntsman-fit-test.gcode.3mf`, PLA on the textured PEI plate (55 °C), 157 g, 5 h 14 min. It holds pieces cut out of the real
 carrier (`cut_pieces.py`), so every hole is where the final part has it: the battery bay (rails, one strap pad and
 tunnel, the clamp holes), the LiDAR wall + saddle (1/4-20, pins, cable slot, cap bore, cap bolts), the camera wall
 (OAK-D M4s and 1/4-20), a strip of the interface-box plate (ear holes, clamp holes), 2 rod clamps and the LiDAR strap.
