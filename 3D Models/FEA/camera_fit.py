@@ -4,7 +4,7 @@
 import os, math, gmsh
 HERE = os.path.dirname(os.path.abspath(__file__))
 HUNT = os.path.join(HERE, '..', 'Huntsman')
-CAM_O, TILT = (134.88, 51.7), 10.0                  # must match huntsman_payload.py (its result 'cam_origin_print_xz')
+CAM_O, TILT = (136.28, 51.7), 10.0                  # must match huntsman_payload.py (its result 'cam_origin_print_xz')
 LID_AX, LID_D, LID_H = (41.65, 57.65), 103.3, 71.7  # LiDAR axis (print x, z), along print y
 
 gmsh.initialize(); gmsh.option.setNumber('General.Terminal', 0)

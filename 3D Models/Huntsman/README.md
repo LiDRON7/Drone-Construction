@@ -48,9 +48,9 @@ heat and holds screws better. Dry it before printing (it soaks up water fast her
 
 | Part | Material | Weight | Holds | Fixed by |
 |---|---|---|---|---|
-| Payload carrier | PAHT-CF | 190 | LiDAR, battery, camera | 4 rod clamps |
+| Payload carrier | PAHT-CF | 186 | LiDAR, battery, camera | 4 rod clamps |
 | Interface-box plate | PAHT-CF | 37 | interface box, 12 V step-down | 2 rod clamps (the back pair) |
-| LiDAR strap | PAHT-CF | 7.4 | the LiDAR's top cap | 2 x M3 x 65 through the strap, the saddle and the carrier, nyloc nut on the strap (heads sit in pockets on top of the carrier) |
+| LiDAR strap | PAHT-CF | 7.4 | the LiDAR's top cap | 2 x M3 x 65 socket heads from below, through the strap, the saddle and the carrier, into nyloc nuts in hex pockets on top of the carrier |
 | Rod clamp (x6) | PAHT-CF | 6.3 each | the carrier and the interface-box plate, on the payload rods | 2 x M2.5 x 6 up through the carrier into 2 inserts; 1 x M2.5 x 16 pinch screw (below) |
 | Propeller guard (x6, 2 halves each) | PETG | 58.2 each | one 13" prop each | its hub sits under the motor: the motor's 3 screws (3 mm longer than stock) hold both halves; halves joined at the ring by 1 x M2.5 x 12 into 1 insert in the right half |
 
@@ -65,9 +65,15 @@ between the rails and the strap threads; the LiDAR's pins and screw go in and th
 camera bolts on. `Fit Test/paht-cf-clamp-check.gcode.3mf` (1 rod clamp + 1 Widow foot in PAHT-CF, 1 h 20 min) checks
 the clamps in the real material.
 
+**What the PLA fit test found (2 Dec):** everything fit except the LiDAR's cable, which is fixed at both ends and could
+not go through the closed slot, and the strap, which stayed loose. The slot is now a 14 mm notch open to the carrier's
+left edge, so the cable slides in sideways. The strap's ears used to touch the saddle before the ring gripped; the
+saddle now stops 4 mm short, so the screws squeeze the cap. The fit-test pieces are still the old version, and the cuts
+in `cut_pieces.py` are for the old sizes.
+
 Then the final parts, dry PAHT-CF (Bambu PAHT-CF X2D preset: 290 °C, Engineering plate 100 °C with glue, 60 °C
-chamber; 6 walls, 40 % gyroid, no supports): `payload-carrier.gcode.3mf` (carrier, 190 g, 8 h 42 min) and
-`payload-small-parts.gcode.3mf` (interface-box plate, LiDAR strap, 6 rod clamps, 83 g, 4 h 8 min). Each guard half fills a plate: 29 g, 1 h 28 min
+chamber; 6 walls, 40 % gyroid, no supports): `payload-carrier.gcode.3mf`, 2 plates: 1 is the carrier
+(186 g, 8 h 52 min), 2 is the interface-box plate, LiDAR strap and 6 rod clamps (82 g, 4 h 25 min). Each guard half fills a plate: 29 g, 1 h 28 min
 (`propeller-guard-left.gcode.3mf`, `propeller-guard-right.gcode.3mf`, print each 6 times).
 
 `Printed Parts/Propeller Guard/propeller-guard-big-v1.stl` is a newer one-piece guard (Big Guard V1, drawn outside
@@ -130,7 +136,7 @@ PAHT-CF at 25 MPa, its data sheet gives 47):
 | Load | Across layers | Safety factor | Where |
 |---|---|---|---|
 | velcro pulled snug, 20 N a side (EST) | 2.9 MPa | 8.6 | pad wall at a tunnel mouth |
-| 8 g hard landing: LiDAR 46 N on its wall, straps 33 N a side, its own weight | 9.0 MPa | 2.8 | root of the LiDAR wall (was 11.5) |
+| 8 g hard landing: LiDAR 46 N on its wall, straps 33 N a side, its own weight | 9.8 MPa | 2.6 | root of the LiDAR wall, at the cable notch (9.0 with the closed slot) |
 | strap pulled as hard as a hand can, 50 N a side (EST) | 7.3 MPa | 3.4 | pad wall at a tunnel mouth |
 
 It moves 0.8 mm at most, so the LiDAR stays where its static transform says. The first carrier snapped at the thin
@@ -164,9 +170,13 @@ straight under the drone, where the landing spot is. Mounted upright it would on
 sees ±15° across the drone: a strip 1.6 m wide at 3 m up. Its lowest point is 88 mm above the ground when landed.
 
 - Base bolts to the carrier's side wall (on the drone's left): one 1/4-20 screw in the centre, two dowel pins.
+- Drop the 2 nyloc nuts into the carrier's top before it goes on the rods, then tighten the strap's screws from below
+  a bit at a time, the same gap on both sides. Stop when the LiDAR can't move; the gap should not close. If it does,
+  put a strip of thin rubber under the strap.
 - A printed strap round the top cap (outside the scan window) bolts to a saddle on the carrier, so the screw is not
   the only thing holding it.
-- Turn it so the cable leaves up and forward at 45°; it goes up through the slot in the carrier. Velodyne's 0° mark
+- Turn it so the cable leaves up and forward at 45°; it goes out through the notch in the carrier's left edge (slide it in sideways, the cable
+  does not unplug), then back to the interface box. Zip-tie it to the payload rod so it can't reach a prop. Velodyne's 0° mark
   (opposite the cable) then points down and back at 45°, and the top of the LiDAR faces right. Check in RViz before
   setting the static transform.
 - Optical centre from the centre of mass (PX4 frame, forward/right/down): 0.042 / 0.001 / 0.070 m.
@@ -197,7 +207,7 @@ throttle before trusting it.
 | `EKF2_IMU_POS_X` / `_Y` / `_Z` | 0.002 / 0.000 / -0.066 |
 | `EKF2_GPS_POS_X` / `_Y` / `_Z` | -0.053 / -0.040 / -0.250 |
 
-The camera lens is 143 mm forward of the centre of mass and 66 mm below it. It is tilted 10° down so it still sees
+The camera lens is 144 mm forward of the centre of mass and 66 mm below it. It is tilted 10° down so it still sees
 above level when the drone tips forward to fly. The OAK-D hangs lower than the old OAK-D Pro did, so only the front
 guard rings show, about 2 % of its view in the top corners. They are always the same close pixels: mask them in
 software (or drop depth under 0.5 m). `python3 FEA/camera_fit.py` checks the real camera (Luxonis STEP) against the

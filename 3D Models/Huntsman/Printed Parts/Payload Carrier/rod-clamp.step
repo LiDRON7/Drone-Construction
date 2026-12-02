@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'rod-clamp.step',
-/* time_stamp */ '2026-11-30T09:58:32-04:00',
+/* time_stamp */ '2026-12-02T12:21:17-04:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -588,7 +588,7 @@ SOLID_ANGLE_UNIT()
 #536=PRODUCT_DEFINITION_SHAPE('',$,#539);
 #537=SHAPE_REPRESENTATION('',(#323),#529);
 #538=PRODUCT_DEFINITION_CONTEXT('part definition',#543,'design');
-#539=PRODUCT_DEFINITION('2026-11-30-09-58-32-095','rod clamp',#540,#538);
+#539=PRODUCT_DEFINITION('2026-12-02-12-21-17-887','rod clamp',#540,#538);
 #540=PRODUCT_DEFINITION_FORMATION('',$,#545);
 #541=PRODUCT_RELATED_PRODUCT_CATEGORY('rod clamp','rod clamp',(#545));
 #542=APPLICATION_PROTOCOL_DEFINITION('international standard',
@@ -596,7 +596,7 @@ SOLID_ANGLE_UNIT()
 #543=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #544=PRODUCT_CONTEXT('part definition',#543,'mechanical');
-#545=PRODUCT('2026-11-30-09-58-32-095','rod clamp',$,(#544));
+#545=PRODUCT('2026-12-02-12-21-17-887','rod clamp',$,(#544));
 #546=PRESENTATION_STYLE_ASSIGNMENT((#547));
 #547=SURFACE_STYLE_USAGE(.BOTH.,#548);
 #548=SURFACE_SIDE_STYLE('',(#549));

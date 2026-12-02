@@ -1,20 +1,20 @@
 {
  "material": "PAHT-CF (across layers, conservative)",
  "E_MPa": 4000.0,
- "nodes": 24233,
- "tets": 84655,
+ "nodes": 22749,
+ "tets": 79230,
  "velcro cinched": {
   "max_vm_MPa": 2.73,
   "max_vm_3mm_from_supports_MPa": 2.73,
-  "sf_vs_strength": 9.15,
+  "sf_vs_strength": 9.17,
   "max_disp_mm": 0.02,
   "peak_at_mm": [
    -24.5,
    -41.6,
    5.1
   ],
-  "max_across_layers_MPa": 2.92,
-  "sf_across_layers": 8.57,
+  "max_across_layers_MPa": 2.9,
+  "sf_across_layers": 8.63,
   "across_layers_peak_at_mm": [
    -24.5,
    -41.6,
@@ -25,17 +25,17 @@
   "max_sag_mm": 0.02
  },
  "hard landing 8 g": {
-  "max_vm_MPa": 10.5,
-  "max_vm_3mm_from_supports_MPa": 10.5,
-  "sf_vs_strength": 2.38,
-  "max_disp_mm": 0.76,
+  "max_vm_MPa": 11.08,
+  "max_vm_3mm_from_supports_MPa": 11.08,
+  "sf_vs_strength": 2.26,
+  "max_disp_mm": 0.79,
   "peak_at_mm": [
    70.7,
    -36.1,
    4.5
   ],
-  "max_across_layers_MPa": 9.03,
-  "sf_across_layers": 2.77,
+  "max_across_layers_MPa": 9.79,
+  "sf_across_layers": 2.55,
   "across_layers_peak_at_mm": [
    70.7,
    -36.1,
@@ -43,20 +43,20 @@
   ],
   "strap_leg_N": 32.9,
   "lidar_N": 46.3,
-  "max_sag_mm": 0.07
+  "max_sag_mm": 0.13
  },
  "hard pull": {
-  "max_vm_MPa": 6.83,
-  "max_vm_3mm_from_supports_MPa": 6.83,
-  "sf_vs_strength": 3.66,
+  "max_vm_MPa": 6.82,
+  "max_vm_3mm_from_supports_MPa": 6.82,
+  "sf_vs_strength": 3.67,
   "max_disp_mm": 0.05,
   "peak_at_mm": [
    -24.5,
    -41.6,
    5.1
   ],
-  "max_across_layers_MPa": 7.3,
-  "sf_across_layers": 3.43,
+  "max_across_layers_MPa": 7.24,
+  "sf_across_layers": 3.45,
   "across_layers_peak_at_mm": [
    -24.5,
    -41.6,

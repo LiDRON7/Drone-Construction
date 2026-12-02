@@ -14,7 +14,7 @@ GROUND_Z = -245.3                  # bottom of the skid feet in the model
 TOP = 1.6                          # top face of the top plate
 # must match huntsman_payload.py
 Z_PT, ROD_Y, CLAMP_X, LID_OPT, LID_D, LID_H = -48.0, 30.0, (-112.0, -40.0, 56.0), 37.8, 103.3, 71.7
-LID_AX_X, LID_AX_Z, CAM_O, TILT = 41.65, -105.65, (134.88, 51.7), 10.0   # CAM_O: OAK-D origin (RGB lens axis), print (x, z): result 'cam_origin_print_xz'
+LID_AX_X, LID_AX_Z, CAM_O, TILT = 41.65, -105.65, (136.28, 51.7), 10.0   # CAM_O: OAK-D origin (RGB lens axis), print (x, z): result 'cam_origin_print_xz'
 # LiDAR lies with its spin axis across the drone (y), base on the left: it scans front to back
 BAT_X0, BAT_X1 = -24.0, -68.5
 CARRIER_G, CLAMP_G, STRAP_G = 200.3, 6.3, 7.4   # PAHT-CF as sliced (X2D, 245.6 g together with the brim, split by volume): carrier + interface-box plate, each rod clamp, LiDAR strap
