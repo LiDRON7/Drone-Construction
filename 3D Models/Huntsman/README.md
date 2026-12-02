@@ -16,7 +16,7 @@ Sizes are mm, weights g. The frame numbers come from an online Tarot 680 PRO mod
 | Part | Where it sits | Size | Weight |
 |---|---|---|---|
 | Velodyne Puck LITE | payload carrier, front, on its side (top facing right), cable up and forward | 103.3 across x 71.7 (datasheet) | 590 (datasheet) |
-| Velodyne interface box | under the interface-box plate (behind the carrier), 2 x M4 through its ears; Ethernet/power/GPS face back | 85 x 85 x 31.7, ears 108 tip to tip, holes 100 apart (Velodyne drawing 50-6001, VLP-16 manual fig. C-1) | 80 (EST) |
+| Velodyne interface box | under the interface-box plate (behind the carrier), 2 x M2.5 x 16 through its ears; Ethernet/power/GPS face back | 85 x 85 x 31.7, ears 108 tip to tip, holes 100 apart (Velodyne drawing 50-6001, VLP-16 manual fig. C-1) | 80 (EST) |
 | 12 V step-down for the LiDAR (6S in, 3 A out) | top of the interface-box plate, between the rods, velcro | 45 x 26 x 14 (EST) | 25 (EST) |
 | PowerHobby 6S 5200 mAh 50C LiPo | carrier, across the drone behind the LiDAR, on 2 pads, 2 straps through tunnels in them | 133 x 43.5 x 49.5 (listing) | 658 (listing) |
 | Luxonis OAK-D camera (the original, T-shaped) | bolted by its back to the wall on the carrier's front, 10° down, **upside down** (USB-C on top, cable straight up through the plate; the driver turns the image) | 110 x 54.5 x 33 (Luxonis enclosure STEP, `Reference Parts/camera-luxonis-oak-d.step`) | 115 (Luxonis) |
@@ -48,9 +48,9 @@ heat and holds screws better. Dry it before printing (it soaks up water fast her
 
 | Part | Material | Weight | Holds | Fixed by |
 |---|---|---|---|---|
-| Payload carrier | PAHT-CF | 186 | LiDAR, battery, camera | 4 rod clamps |
+| Payload carrier | PAHT-CF | 185 | LiDAR, battery, camera | 4 rod clamps |
 | Interface-box plate | PAHT-CF | 37 | interface box, 12 V step-down | 2 rod clamps (the back pair) |
-| LiDAR strap | PAHT-CF | 7.4 | the LiDAR's top cap | 2 x M3 x 65 socket heads from below, through the strap, the saddle and the carrier, into nyloc nuts in hex pockets on top of the carrier |
+| LiDAR strap | PAHT-CF | 7.4 | the LiDAR's top cap | 2 x M2.5 x 16 from below (lock + flat washer under the head) through its ears into 2 inserts in the carrier's saddle |
 | Rod clamp (x6) | PAHT-CF | 6.3 each | the carrier and the interface-box plate, on the payload rods | 2 x M2.5 x 6 up through the carrier into 2 inserts; 1 x M2.5 x 16 pinch screw (below) |
 | Propeller guard (x6, 2 halves each) | PETG | 58.2 each | one 13" prop each | its hub sits under the motor: the motor's 3 screws (3 mm longer than stock) hold both halves; halves joined at the ring by 1 x M2.5 x 12 into 1 insert in the right half |
 
@@ -68,12 +68,13 @@ the clamps in the real material.
 **What the PLA fit test found (2 Dec):** everything fit except the LiDAR's cable, which is fixed at both ends and could
 not go through the closed slot, and the strap, which stayed loose. The slot is now a 14 mm notch open to the carrier's
 left edge, so the cable slides in sideways. The strap's ears used to touch the saddle before the ring gripped; the
-saddle now stops 4 mm short, so the screws squeeze the cap. The fit-test pieces are still the old version, and the cuts
+saddle now stops 4 mm short, so the screws squeeze the cap. The saddle's foot also covered the front right rod clamp's
+2 screws; their holes now go on through it. The fit-test pieces are still the old version, and the cuts
 in `cut_pieces.py` are for the old sizes.
 
 Then the final parts, dry PAHT-CF (Bambu PAHT-CF X2D preset: 290 °C, Engineering plate 100 °C with glue, 60 °C
 chamber; 6 walls, 40 % gyroid, no supports): `payload-carrier.gcode.3mf`, 2 plates: 1 is the carrier
-(186 g, 8 h 52 min), 2 is the interface-box plate, LiDAR strap and 6 rod clamps (82 g, 4 h 25 min). Each guard half fills a plate: 29 g, 1 h 28 min
+(185 g, 8 h 39 min), 2 is the interface-box plate, LiDAR strap and 6 rod clamps (81 g, 4 h 22 min). Each guard half fills a plate: 29 g, 1 h 28 min
 (`propeller-guard-left.gcode.3mf`, `propeller-guard-right.gcode.3mf`, print each 6 times).
 
 `Printed Parts/Propeller Guard/propeller-guard-big-v1.stl` is a newer one-piece guard (Big Guard V1, drawn outside
@@ -109,9 +110,9 @@ Before printing the guards, check two things on the drone (both from the online 
 Motor screws get 3 mm longer than stock (the hub is 3 mm). Use blue threadlocker and check them after the first 3
 flights: PETG settles a little under screws.
 
-Hardware: 24 M2.5 heat-set inserts (6 rod clamps x 3, 6 guard right halves x 1),
-12 x M2.5 x 6 (clamps to carrier), 6 x M2.5 x 16 (clamp pinch screws), 2 x M3 x 65 + 2 M3 nyloc nuts (LiDAR strap),
-2 x M4 x 16 + 2 M4 nyloc nuts (interface box),
+Hardware: 26 M2.5 heat-set inserts (6 rod clamps x 3, LiDAR strap saddle x 2, 6 guard right halves x 1),
+12 x M2.5 x 6 (clamps to carrier), 6 x M2.5 x 16 (clamp pinch screws), 2 x M2.5 x 16 + 2 lock + 2 flat washers (LiDAR strap),
+2 x M2.5 x 16 + 2 nuts + 2 lock + 4 flat washers (interface box),
 6 x M2.5 x 12 (guard halves), 18 x M3 motor screws 3 mm longer than stock, blue threadlocker,
 1 x 1/4-20 x 1/2 in screw + washer (LiDAR), 2 x 5/32 in x 3/8 in steel dowel pins (LiDAR), 2 x 20 mm velcro straps
 (battery, under 2 mm thick), 2 x M4 x 12 + 1 x 1/4-20 x 1/2 in, socket heads (camera, from behind its wall), about 1 m of Dyneema or Kevlar cord (safety cord).
@@ -120,7 +121,7 @@ Hardware: 24 M2.5 heat-set inserts (6 rod clamps x 3, 6 guard right halves x 1),
 clamps on each rod (slits facing the centre), slide the rods back, then screw the carrier (front 4 clamps) and the
 interface-box plate (back 2 clamps) to them from below. The clamps sit at 112 mm behind, 40 behind and 56 in front of
 the frame centre, clear of the dampers. Tighten the 6 pinch screws through the holes in the carrier (the back two
-before the interface box goes on: it covers them), then bolt the box on and tie the safety cord.
+before the interface box goes on and the front two before the LiDAR: they cover them), then bolt the box on and tie the safety cord.
 
 ## FEA
 
@@ -142,9 +143,10 @@ PAHT-CF at 25 MPa, its data sheet gives 47):
 It moves 0.8 mm at most, so the LiDAR stays where its static transform says. The first carrier snapped at the thin
 strip between a strap slot and the wing's end on its first hard landing, and Widow's strap windows snapped the same
 way, so the slots are gone: the battery sits on 2 pads (6.2 mm, 4 mm roof) and each strap threads through a 22 x 2.2
-mm tunnel in a pad, front to back, out at the battery's faces. The LiDAR strap's 2 screws used to go into inserts at
-the top of its 54 mm saddle, which pulls the saddle apart across its layers; they are now M3 bolts through the strap,
-the saddle and the plate, so the saddle is squeezed instead.
+mm tunnel in a pad, front to back, out at the battery's faces. The LiDAR strap's 2 screws go into inserts at
+the top of its 54 mm saddle, because only M2.5 up to 20 mm is on hand. That pulls the saddle across its layers: by hand
+calculation (in `huntsman_payload.py`, 200 N a screw) it stays above a safety factor of 3.5. It is not in the FEA, and
+the numbers above were run before those 2 insert holes and the clamp holes through the saddle's foot.
 
 **Propeller guard** (held under the motor), against the old arm-clamp guard under the same loads (the old one held
 rigidly at its clamp, which flatters it):
@@ -170,8 +172,8 @@ straight under the drone, where the landing spot is. Mounted upright it would on
 sees ±15° across the drone: a strip 1.6 m wide at 3 m up. Its lowest point is 88 mm above the ground when landed.
 
 - Base bolts to the carrier's side wall (on the drone's left): one 1/4-20 screw in the centre, two dowel pins.
-- Drop the 2 nyloc nuts into the carrier's top before it goes on the rods, then tighten the strap's screws from below
-  a bit at a time, the same gap on both sides. Stop when the LiDAR can't move; the gap should not close. If it does,
+- Press the strap's 2 inserts into the ends of the saddle before the camera goes on, then tighten the strap's screws from
+  below a bit at a time, snug by hand (they pull across the saddle's layers), the same gap on both sides. Stop when the LiDAR can't move; the gap should not close. If it does,
   put a strip of thin rubber under the strap.
 - A printed strap round the top cap (outside the scan window) bolts to a saddle on the carrier, so the screw is not
   the only thing holding it.
