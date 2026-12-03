@@ -110,10 +110,10 @@ Before printing the guards, check two things on the drone (both from the online 
 Motor screws get 3 mm longer than stock (the hub is 3 mm). Use blue threadlocker and check them after the first 3
 flights: PETG settles a little under screws.
 
-Hardware: 26 M2.5 heat-set inserts (6 rod clamps x 3, LiDAR strap saddle x 2, 6 guard right halves x 1),
+Hardware: 34 M2.5 heat-set inserts (6 rod clamps x 3, LiDAR strap saddle x 2, LiDAR bumpers x 8, 6 guard right halves x 1),
 12 x M2.5 x 6 (clamps to carrier), 6 x M2.5 x 16 (clamp pinch screws), 2 x M2.5 x 16 + 2 lock + 2 flat washers (LiDAR strap),
 2 x M2.5 x 16 + 2 nuts + 2 lock + 4 flat washers (interface box),
-6 x M2.5 x 12 (guard halves), 18 x M3 motor screws 3 mm longer than stock, blue threadlocker,
+4 x M2.5 x 10 + 4 x M2.5 x 12 + 8 flat washers (LiDAR bumpers), 6 x M2.5 x 12 (guard halves), 18 x M3 motor screws 3 mm longer than stock, blue threadlocker,
 1 x 1/4-20 x 1/2 in screw + washer (LiDAR), 2 x 5/32 in x 3/8 in steel dowel pins (LiDAR), 2 x 20 mm velcro straps
 (battery, under 2 mm thick), 2 x M4 x 12 + 1 x 1/4-20 x 1/2 in, socket heads (camera, from behind its wall), about 1 m of Dyneema or Kevlar cord (safety cord).
 
