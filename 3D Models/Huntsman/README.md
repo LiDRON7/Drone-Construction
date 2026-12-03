@@ -169,7 +169,7 @@ by the guards. Big deflections are past where a linear model is accurate; read t
 It hangs on its side with its spin axis across the drone, so the scan sweeps front to back through the ground
 straight under the drone, where the landing spot is. Mounted upright it would only see a ring about 11 m away at
 3 m up. From the model, nothing blocks the scan from straight down to just past horizontal, forward and back. It
-sees ±15° across the drone: a strip 1.6 m wide at 3 m up. Its lowest point is 88 mm above the ground when landed.
+sees ±15° across the drone: a strip 1.6 m wide at 3 m up. The LiDAR's lowest point is 88 mm above the ground when landed; its bumpers' is 72 mm.
 
 - Base bolts to the carrier's side wall (on the drone's left): one 1/4-20 screw in the centre, two dowel pins.
 - Press the strap's 2 inserts into the ends of the saddle before the camera goes on, then tighten the strap's screws from
@@ -184,6 +184,26 @@ sees ±15° across the drone: a strip 1.6 m wide at 3 m up. Its lowest point is 
 - Optical centre from the centre of mass (PX4 frame, forward/right/down): 0.042 / 0.001 / 0.070 m.
 - Data & Comms is still testing orientations (Sensor-Control-Data-Gathering #61). Only the carrier's wall decides
   it, so a different orientation means reprinting the carrier, nothing else.
+
+## LiDAR bumpers (TPU for AMS)
+
+Two feet, one each side of the LiDAR, outside the scan. If the skids fold they hit the ground 12 mm before the strap and
+16 mm before the LiDAR, and the push goes into the carrier. They never touch the LiDAR. The 3 rings on each crush.
+`Fusion Scripts/huntsman_lidar_bumper.py`, `Printed Parts/LiDAR Bumper/`, about 24 g (left) and 83 g (right).
+
+- Print `lidar-bumpers-tpu-for-ams.gcode.3mf` (104 g, 2 h 38 min): flat as sliced, textured PEI 35 C, glue, 230 C, 100 %
+  infill, no supports, main nozzle. Keep the filament dry.
+- The carrier needs 8 more M2.5 inserts: 4 in the LiDAR wall's outer face, 4 in the plate right of the LiDAR, pressed in
+  from the rod side before the carrier goes on. `payload-carrier-bumper-holes-paht-cf.gcode.3mf` is the new carrier
+  (185 g, 10 h 16 min). The older `payload-carrier.gcode.3mf` has no bumper holes on its plate 1; its plate 2 is still good.
+  On an already printed carrier, use the bumpers as a template: 3.6 mm holes, 5 mm deep in the wall, through the plate.
+- Screws: left 4 x M2.5 x 10, right 4 x M2.5 x 12, flat washer each. Fit the right one after the LiDAR is in.
+- Replace a bumper after any hit that leaves a ring flat.
+
+Checked with `FEA/lidar_bumper_fit.py` (no clashes), `FEA/lidar_ring_crush.py` and `FEA/lidar_crash.py`. The crash model only goes
+straight down and the skid, damper and ground numbers are EST. Belly hit with the LiDAR lowest, median g on the LiDAR
+(VLP-16 sheet: 500 m/s2, 11 ms; the Puck LITE sheet has no number): 1 m/s 121 -> 85, 2 m/s 196 -> 102, and at 2 m/s the ground
+no longer reaches the LiDAR if both bumpers hit. At 3 m/s it still does. They reduce damage, they don't make it crash proof.
 
 ## Wiring
 

@@ -77,6 +77,9 @@ CW_T, CW_HW, CW_Y1 = 5.0, 44.0, 8.0         # camera wall: thickness, half width
 M4_D, M4_L, QTR_L = 4.5, 12.0, 12.7         # M4 x 12 and 1/4-20 x 1/2 in, socket heads behind the wall
 R_L = LID_D / 2 + 0.15                      # strap/saddle bore
 LIP_T = 2.0
+# TPU bumpers (huntsman_lidar_bumper.py): 4 M2.5 inserts in the LiDAR wall's outer face and 4 in the plate, right of the LiDAR
+BMP_WALL, BMP_WALL_DEEP = [(dx, z) for dx in (-44.0, 44.0) for z in (72.0, 88.0)], 5.0   # (x off the LiDAR axis, print z); hole depth in the 6 mm wall
+BMP_PLATE, BMP_PLATE_Y = (8.0, 22.0, 42.0, 74.0), 42.35
 # strength self-check: hard landing at G_LAND on the LiDAR wall, across the print layers
 LID_G, BAT_G, G_LAND = 0.590, 0.658, 8.0
 SIGMA_LAYER_MPA, SF_MIN = 15.0, 3.5
@@ -297,6 +300,15 @@ for x in CLAMP_X:                                              # counterbores; t
         for dx in (-6, 6):
             circle(sk, (x + dx, sy * ROD_Y, PL_T - cb), 5.2)
     extrude(c, sk, CUT, cb + 12, body=body)                    # the LiDAR saddle's foot covers the front right clamp: the holes go on through it
+for dx, z in BMP_WALL:                                         # bumper inserts, pressed in from the wall's outer face
+    hole = c.bRepBodies.add(adsk.fusion.TemporaryBRepManager.get().createCylinderOrCone(
+        adsk.core.Point3D.create(cm(x_c + dx), cm(yb - WALL_T - 1), cm(z)), cm(INSERT_D / 2),
+        adsk.core.Point3D.create(cm(x_c + dx), cm(yb - WALL_T + BMP_WALL_DEEP), cm(z)), cm(INSERT_D / 2)))
+    combine(c, body, [hole], CUT)
+sk = sketch(c, 'xy', -1)
+for x in BMP_PLATE:                                            # bumper inserts through the plate, pressed in from the rod side
+    circle(sk, (x, BMP_PLATE_Y, -1), INSERT_D)
+extrude(c, sk, CUT, PL_T + 2, body=body)
 extrude(c, box_xy(sketch(c, 'xy', -1), SPLIT_X - SPLIT_GAP / 2, -WING_HW - 5, SPLIT_X + SPLIT_GAP / 2, WING_HW + 5, -1), CUT, PL_T + 2, body=body)
 assert c.bRepBodies.count == 2, 'the cut did not leave two pieces'
 carrier, ifb_plate = sorted(c.bRepBodies, key=lambda b: -b.boundingBox.maxPoint.x)
