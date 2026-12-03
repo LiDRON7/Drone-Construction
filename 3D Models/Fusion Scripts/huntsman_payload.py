@@ -54,11 +54,12 @@ STRAP_N = 50.0                               # strap leg pull: hard cinch + land
 PL_X_BACK, WING_X, WING_HW, FRONT_HW, BACK_HW = -170.0, (-10.0, -76.0), 70.0, 56.0, 58.0
 SPLIT_X, SPLIT_GAP = -76.5, 1.0                # cut between the carrier and the interface-box plate
 BED, BED_MARGIN = 256.0, 3.0                   # Bambu Lab X2D bed (main nozzle); room for a 3 mm brim
-# Velodyne interface box (power in, Ethernet out, GPS), measured off its 1:1 drawing 50-6001 rev B (VLP-16 manual
-# 63-9243 rev F, fig. C-1): body 85 x 85, 31.7 tall with its base flange; 2 ears 108 tip to tip, holes 100 apart (~4.4).
+# Velodyne interface box (power in, Ethernet out, GPS). Ear holes MEASURED with calipers (3 Dec): 93.93 between them; the same
+# caliper read 99.43 on our printed plate's 100.0, so 93.9-94.5 -> 94.2. The rest is still off drawing 50-6001 rev B (VLP-16 manual
+# fig. C-1), which turned out not to be 1:1 for the holes (it gave 100): body 85 x 85, 31.7 tall, ears 108 tip to tip. EST.
 # Ears across the drone, Ethernet/power/GPS face back, the sensor cable gland faces forward. Tighten the rear clamps'
 # pinch screws before bolting the box on: it covers them.
-IFB, IFB_EARS, IFB_HOLE_SP, IFB_HOLE_D = (85.0, 85.0, 31.7), 108.0, 100.0, SCREW_D   # (y, x, z); M2.5 x 16, washers both sides, nut on top
+IFB, IFB_EARS, IFB_HOLE_SP, IFB_HOLE_D = (85.0, 85.0, 31.7), 108.0, 94.2, SCREW_D   # (y, x, z); M2.5 x 16, washers both sides, nut on top
 IFB_X = SPLIT_X - SPLIT_GAP / 2 - 2.0 - IFB[1] / 2   # box centre (x): 2 mm behind the cut
 CLAMP_X = (-112.0, -40.0, 56.0)             # clamps on each rod, clear of the dampers (x 66-80) and the cable slot
 CL_L, CL_IN, CL_OUT, CL_TOP = 20.0, 7.5, 5.5, 2.5   # clamp length, wall toward the centre (pinch screw), outer wall, over the rod

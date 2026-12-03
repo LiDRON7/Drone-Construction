@@ -16,7 +16,7 @@ Sizes are mm, weights g. The frame numbers come from an online Tarot 680 PRO mod
 | Part | Where it sits | Size | Weight |
 |---|---|---|---|
 | Velodyne Puck LITE | payload carrier, front, on its side (top facing right), cable up and forward | 103.3 across x 71.7 (datasheet) | 590 (datasheet) |
-| Velodyne interface box | under the interface-box plate (behind the carrier), 2 x M2.5 x 16 through its ears; Ethernet/power/GPS face back | 85 x 85 x 31.7, ears 108 tip to tip, holes 100 apart (Velodyne drawing 50-6001, VLP-16 manual fig. C-1) | 80 (EST) |
+| Velodyne interface box | under the interface-box plate (behind the carrier), 2 x M2.5 x 16 through its ears; Ethernet/power/GPS face back | ear holes **94.2** apart (calipers, 3 Dec); 85 x 85 x 31.7, ears 108 tip to tip (Velodyne drawing 50-6001, EST) | 80 (EST) |
 | 12 V step-down for the LiDAR (6S in, 3 A out) | top of the interface-box plate, between the rods, velcro | 45 x 26 x 14 (EST) | 25 (EST) |
 | PowerHobby 6S 5200 mAh 50C LiPo | carrier, across the drone behind the LiDAR, on 2 pads, 2 straps through tunnels in them | 133 x 43.5 x 49.5 (listing) | 658 (listing) |
 | Luxonis OAK-D camera (the original, T-shaped) | bolted by its back to the wall on the carrier's front, 10° down, **upside down** (USB-C on top, cable straight up through the plate; the driver turns the image) | 110 x 54.5 x 33 (Luxonis enclosure STEP, `Reference Parts/camera-luxonis-oak-d.step`) | 115 (Luxonis) |
@@ -195,7 +195,9 @@ Two feet, one each side of the LiDAR, outside the scan. If the skids fold they h
   infill, no supports, main nozzle. Keep the filament dry.
 - The carrier needs 8 more M2.5 inserts: 4 in the LiDAR wall's outer face, 4 in the plate right of the LiDAR, pressed in
   from the rod side before the carrier goes on. `payload-carrier-bumper-holes-paht-cf.gcode.3mf` is the new carrier
-  (185 g, 10 h 16 min). The older `payload-carrier.gcode.3mf` has no bumper holes on its plate 1; its plate 2 is still good.
+  (185 g, 10 h 16 min). Don't print the older `payload-carrier.gcode.3mf`: plate 1 has no
+  bumper holes and plate 2 has the interface box's holes 6 mm too far apart. `interface-box-plate-strap-clamps-paht-cf.gcode.3mf`
+  (81 g, 5 h 2 min) replaces plate 2; `interface-box-plate-paht-cf.gcode.3mf` (31 g, 2 h) is the interface-box plate alone.
   On an already printed carrier, use the bumpers as a template: 3.6 mm holes, 5 mm deep in the wall, through the plate.
 - Screws: left 4 x M2.5 x 10, right 4 x M2.5 x 12, flat washer each. Fit the right one after the LiDAR is in.
 - Replace a bumper after any hit that leaves a ring flat.
