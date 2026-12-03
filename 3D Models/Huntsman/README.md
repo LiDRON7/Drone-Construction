@@ -202,7 +202,7 @@ Two feet, one each side of the LiDAR, outside the scan. If the skids fold they h
 - Screws: left 4 x M2.5 x 10, right 4 x M2.5 x 12, flat washer each. Fit the right one after the LiDAR is in.
 - Replace a bumper after any hit that leaves a ring flat.
 
-Checked with `FEA/lidar_bumper_fit.py` (no clashes), `FEA/lidar_ring_crush.py` and `FEA/lidar_crash.py`. The crash model only goes
+Checked with `FEA/lidar_bumper_fit.py` (no clashes, and both stay at least 19.7 deg off the scan plane where the beams reach 15, so they never show up in the point cloud), `FEA/lidar_ring_crush.py` and `FEA/lidar_crash.py`. The crash model only goes
 straight down and the skid, damper and ground numbers are EST. Belly hit with the LiDAR lowest, median g on the LiDAR
 (VLP-16 sheet: 500 m/s2, 11 ms; the Puck LITE sheet has no number): 1 m/s 121 -> 85, 2 m/s 196 -> 102, and at 2 m/s the ground
 no longer reaches the LiDAR if both bumpers hit. At 3 m/s it still does. They reduce damage, they don't make it crash proof.
