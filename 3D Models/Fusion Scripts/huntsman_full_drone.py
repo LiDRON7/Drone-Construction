@@ -17,7 +17,7 @@ Z_PT, ROD_Y, CLAMP_X, LID_OPT, LID_D, LID_H = -48.0, 30.0, (-112.0, -40.0, 56.0)
 LID_AX_X, LID_AX_Z, CAM_O, TILT = 41.65, -105.65, (136.28, 51.7), 10.0   # CAM_O: OAK-D origin (RGB lens axis), print (x, z): result 'cam_origin_print_xz'
 # LiDAR lies with its spin axis across the drone (y), base on the left: it scans front to back
 BAT_X0, BAT_X1 = -24.0, -68.5
-CARRIER_G, CLAMP_G, STRAP_G = 200.3, 6.3, 7.4   # PAHT-CF as sliced (X2D, 245.6 g together with the brim, split by volume): carrier + interface-box plate, each rod clamp, LiDAR strap
+CARRIER_G, CLAMP_G, STRAP_G, BUMPER_G = 200.3, 6.3, 7.4, 104.0   # bumpers TPU for AMS, the rest PAHT-CF; as sliced (X2D, 245.6 g together with the brim, split by volume): carrier + interface-box plate, each rod clamp, LiDAR strap
 HFOV, VFOV = 69.0, 55.0            # OAK-D RGB (IMX378), Luxonis docs, deg
 GPS_UP = 170.0                     # measured: the metal stand holds the GPS module's underside this far above the top plate
 # name: (shape, size, centre, grams). Sizes x, y, z. 'cyl_x' = (diameter, length) along x.
@@ -83,7 +83,9 @@ for x in CLAMP_X:
         M = rot((0, 0, 1), 0 if sy > 0 else 180, (x, sy * ROD_Y, Z_PT))
         clamps.append(import_step(os.path.join(CARRIER, 'rod-clamp.step'), f'printed rod clamp', M))
 strap = import_step(os.path.join(CARRIER, 'lidar-strap.step'), 'printed lidar strap', rot((1, 0, 0), 180, (0, 0, Z_PT)))
-ours = [carrier, strap] + clamps
+BUMPER = os.path.join(HUNT, 'Printed Parts', 'LiDAR Bumper')
+bumpers = [import_step(os.path.join(BUMPER, f'lidar-bumper-{s}.step'), f'printed lidar bumper {s}', rot((1, 0, 0), 180, (0, 0, Z_PT))) for s in ('left', 'right')]
+ours = [carrier, strap] + clamps + bumpers
 ESC_R = 165.0                    # EST: where the ESCs sit along the arms (for the inertia)
 GUARD = os.path.join(HUNT, 'Printed Parts', 'Propeller Guard')
 MOUNT_Z, HUB_T = -4.89, 3.0      # top of the Tarot motor plate (model); the guard's hub under each motor lifts it this much
@@ -127,6 +129,8 @@ for r in des.analyzeInterference(ii):
 items = [(n, g, c) for n, (s, z_, c, g) in PARTS.items()]
 cc = carrier.physicalProperties.centerOfMass
 items += [('printed lidar strap', STRAP_G, (LID_AX_X, -28.15, LID_AX_Z - 40)), ('printed payload carrier', CARRIER_G, (cc.x * 10, cc.y * 10, cc.z * 10)), ('printed rod clamps x6', 6 * CLAMP_G, (-37, 0, Z_PT + 10))]
+for b, share in zip(bumpers, (0.23, 0.77)):   # TPU for AMS as sliced (lidar-bumpers-tpu-for-ams.gcode.3mf), split by volume
+    bc = b.physicalProperties.centerOfMass; items.append((b.component.name, BUMPER_G * share, (bc.x * 10, bc.y * 10, bc.z * 10)))
 items += [(n, g, (0, 0, z)) for n, (g, z) in SPREAD.items()]
 M_tot = sum(g for _, g, _ in items)
 cg = [sum(g * c[i] for _, g, c in items) / M_tot for i in range(3)]
