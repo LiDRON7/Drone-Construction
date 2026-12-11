@@ -11,7 +11,7 @@ Both drones, power, data and radio, plus the ground station with the RTK base. D
   <img alt="Power, data and radio connections on Widow and Huntsman, and the ground station" src="docs/architecture/connections-light.png">
 </picture>
 
-The Pi gets its power from a Yahboom YB-MPP01 board (6 to 24 V in, 5 V / 5 A USB-C PD out). Widow feeds it straight from its 3S. Huntsman's 6S goes up to 25.2 V, over the board's 24 V limit, so on Huntsman it hangs off the 12 V step-down. That step-down also powers the LiDAR and is rated 3 A, so measure the current on the bench before flying. Neither CAD model has the board yet (it is 65 x 56 mm, 32 g).
+The Pi gets its power from a Yahboom YB-MPP01 board (6 to 24 V in, 5 V / 5 A USB-C PD out). Widow feeds it straight from its 3S. Huntsman's 6S goes up to 25.2 V, over the board's 24 V limit, so on Huntsman it hangs off the 12 V step-down. That step-down also powers the LiDAR and is rated 3 A, so measure the current on the bench before flying. On Widow the board sits under the Pi on the printed Pi sled; Huntsman's model doesn't have it yet.
 
 Edit the diagram by opening `docs/architecture/connections.excalidraw` at [excalidraw.com](https://excalidraw.com).
 
@@ -32,6 +32,9 @@ Storm Drone 6 V3. Parts, sizes and weights: [Widow README](3D%20Models/Widow/REA
 |---|---|---|---|
 | <img src="3D%20Models/Widow/Printed%20Parts/Landing%20Leg/landing-leg-preview.png" width="220"> | [Landing Leg](3D%20Models/Widow/Printed%20Parts/Landing%20Leg) | 1 mount, 2 feet | Holds both legs, the battery and the camera |
 | <img src="3D%20Models/Widow/Printed%20Parts/Propeller%20Guard/propeller-guard-preview.png" width="220"> | [Propeller Guard](3D%20Models/Widow/Printed%20Parts/Propeller%20Guard) | 6 | One per prop, held by the motor screws |
+| <img src="3D%20Models/Widow/Printed%20Parts/Canopy/canopy-preview.png" width="220"> | [Canopy](3D%20Models/Widow/Printed%20Parts/Canopy) | 1, ASA | Covers the top plate; the GPS mast comes up through it |
+| <img src="3D%20Models/Widow/Printed%20Parts/Pi%20Sled/pi-sled-iso.png" width="220"> | [Pi Sled](3D%20Models/Widow/Printed%20Parts/Pi%20Sled) | 1 | Holds the Pi and the Yahboom power board between the plates |
+| | [Prop Nut](3D%20Models/Widow/Printed%20Parts/Prop%20Nut) | nuts (left and right hand) and spacers, PAHT-CF | M5 prop nuts for the motor shafts |
 
 ## Huntsman
 
@@ -39,15 +42,15 @@ Tarot 680 PRO with the Velodyne Puck LITE. Parts, sizes, weights and LiDAR wirin
 
 <img src="3D%20Models/Huntsman/Full%20Drone/huntsman-full-drone-preview.png" width="600" alt="Huntsman, the whole drone">
 
-<img src="3D%20Models/Huntsman/Full%20Drone/huntsman-payload-closeup.png" width="360" alt="Under Huntsman: LiDAR, battery and camera on the payload carrier"> <img src="3D%20Models/Huntsman/Full%20Drone/huntsman-guard-closeup.png" width="360" alt="Huntsman propeller guards on the arms">
-
 | Picture | Part | Print | What it does |
 |---|---|---|---|
 | <img src="3D%20Models/Huntsman/Printed%20Parts/Payload%20Carrier/payload-carrier-preview.png" width="220"> | [Payload Carrier](3D%20Models/Huntsman/Printed%20Parts/Payload%20Carrier) | 1 carrier, 1 interface-box plate, 1 LiDAR strap, 6 rod clamps | Hangs under the frame and holds the LiDAR, battery, camera and LiDAR interface box |
 | <img src="3D%20Models/Huntsman/Printed%20Parts/Propeller%20Guard/propeller-guard-preview.png" width="220"> | [Propeller Guard](3D%20Models/Huntsman/Printed%20Parts/Propeller%20Guard) | 6 guards (2 halves each) | One per 13" prop, held under the motor by its screws |
+| <img src="3D%20Models/Huntsman/Printed%20Parts/LiDAR%20Bumper/lidar-bumper-preview.png" width="220"> | [LiDAR Bumper](3D%20Models/Huntsman/Printed%20Parts/LiDAR%20Bumper) | 2, TPU | Crushable feet beside the LiDAR: if the skids fold, they hit first |
+| <img src="3D%20Models/Huntsman/Printed%20Parts/Canopy/canopy-preview.png" width="220"> | [Canopy](3D%20Models/Huntsman/Printed%20Parts/Canopy) | 1, ASA | Covers the top plate; the GPS stand stands on it |
 
-We print on a Bambu Lab X2D (bed 256 x 256 mm). Propeller guards are PETG; Huntsman's payload carrier, rod clamps and LiDAR strap are PAHT-CF
-(dry it first); everything else is PETG-CF. Use PLA only
+We print on a Bambu Lab X2D (bed 256 x 256 mm). Propeller guards are PETG, canopies ASA, LiDAR bumpers TPU, and
+Huntsman's payload carrier, rod clamps and LiDAR strap PAHT-CF (dry it first). Everything else is PETG-CF. Use PLA only
 for test prints.
 
 ## Print a part
