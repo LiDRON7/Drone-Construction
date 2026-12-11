@@ -51,32 +51,69 @@ change `INSERT_D`/`INSERT_L` in the scripts if yours differ).
 
 | Part | Weight | Holds | Fixed by |
 |---|---|---|---|
-| Propeller guard (x6) | 33.7 each | one prop each | the motor screws (no insert: they go into the motor) |
-| Landing-leg mount | 79.2 | both legs, the battery and the OAK-D Pro | 8 x M2.5 x 6 from above the battery plate into 8 inserts; each leg socket is a split clamp: 2 x M2.5 x 10 across its slit into 2 inserts (no hole in the tube) |
+| Propeller guard (x6) | ~38 each (EST, V3 not sliced yet) | one prop each | the motor screws (no insert: they go into the motor) |
+| Landing-leg mount | 88.3 | both legs, the battery and the OAK-D Pro | 8 x M2.5 x 6 from above the battery plate into 8 inserts; each leg socket is a split clamp: 2 x M2.5 x 10 across its slit into 2 inserts (no hole in the tube) |
 | Landing-leg foot (x2) | 22.4 each | skid tube | leg socket clamp: 2 x M2.5 x 10 into 2 inserts; the foot is split down the middle, 2 x M2.5 x 16 across it clamp the skid tube (heads sunk in pockets on one face, 2 inserts in the other) |
 
 Inserts for one drone: 8 + 4 (mount) + 2 x 4 (feet) = **20**.
 
-**Propeller guards** are the same style as Huntsman's: a 2 mm hub under the motor, four T-section struts with wide
-roots, and a ring with a solid band at the prop tips, a lip round its top edge, a diagonal lattice below and a fin at
-each strut end. One piece, 1 h 26 min, PETG, 3 walls 15 % infill (`propeller-guard.gcode.3mf`). FEA (`FEA/fea.py
-widow_guard`, results in `FEA/`) against the old solid-ring guard, same loads:
+**Propeller guards** (V3) are the same style as Huntsman's: a 2 mm hub under the motor, four T-section struts with
+wide roots, a 45° cone collar round the hub (open at the back for the motor wires), and a ring with a solid band at
+the prop tips and a diagonal lattice below. Nothing outside the ring is pointed: V2's triangular fins are gone, the
+ring has a raked visor along its top edge and a flat skirt on the bed (both blunt, continuous rims), and a swept
+blade rises from each strut end up the inside of the ring, under the band. One piece, PETG, 4 walls 25 % infill.
+33.8 cm³ solid against V2's 29.4: about 4 g heavier a guard (EST until sliced: `propeller-guard.gcode.3mf` is still V2:
+slice the V3 project `propeller-guard.3mf`, same settings, before printing).
 
-| Load on one guard | New: ring moves toward prop | New: peak stress | Old: ring moves toward prop | Old: peak stress |
+FEA (`FEA/guard_split.py widow`, results and pictures in `FEA/widow-*`), same loads as before. The hub is held where
+the motor base squeezes it; the run is repeated with that friction gone (held only by the screws in their slots) and
+the numbers barely change. What it found: V2's weak point was never the ring, it was the 2 mm strut roots right
+outside the motor bell (they can't be thicker there: the bell spins just above). Every bump and lift bent them
+there. The collar ties the struts together so the whole hub takes it, and 10 mm strut flanges (V2: 7) stop a side
+bump bending them sideways.
+
+| Load on one guard | V3: ring toward prop | V3: peak (safety factor vs 30 MPa) | V2: ring toward prop | V2: peak |
 |---|---|---|---|---|
-| 1 kg hand push at the outer point | 2.9 mm | 18 MPa | 4.1 mm | 31 MPa |
-| 1 g (1.9 kg) bump at the outer point | 5.5 mm | 34 MPa | 7.8 mm | 58 MPa |
-| 1 g bump from the side | 3.3 mm | 32 MPa | 6.2 mm | 122 MPa |
-| 1 g bump between struts | 7.1 mm | 45 MPa | 15.6 mm | 72 MPa |
-| lifted by the ring, 1 kg | 6.8 mm | 75 MPa | 12.7 mm | 146 MPa |
+| 1 kg hand push at the outer point | 1.5 mm | 6.9 MPa (4.4) | 3.7 mm | 28 MPa (1.1) |
+| 1 g (1.9 kg) bump at the outer point | 2.9 mm | 13 MPa (2.3) | 6.9 mm | 52 MPa (0.6) |
+| 1 g bump from the side | 1.8 mm | 22 MPa (1.3) | 5.5 mm | 50 MPa (0.6) |
+| 1 g bump between struts | 3.6 mm | 18 MPa (1.7) | 7.4 mm | 52 MPa (0.6) |
+| lifted by the ring, 1 kg | 2.8 mm | 20 MPa (1.5) | 12 mm | 115 MPa (0.3) |
 
-The tip gap is 6.4 mm, so a full-weight hit at the outer point now stays clear of the prop (the old one reached it).
-PETG is good for about 30 MPa, so the 1 g bumps sit right at its limit: it bends there, it doesn't shatter. Don't
-lift the drone by the guards. 1.7 g heavier per guard than the old one.
+The tip gap is 6.4 mm: V2's ring reached the prop in a 1 g bump at the outer point or between struts; V3's moves
+about half the gap at most. The clamp friction is never the limit (a side bump uses about half of it). Even if it
+slips, the motor screws sit in closed slots, so a guard can only turn a few degrees, not come off.
+
+**Battery straps.** The battery sits on two pads, one at each tray end, and hangs in two 20 mm velcro straps. Each
+strap threads through a 22 x 2.2 mm tunnel in its pad, across the drone, comes out right at the battery's sides
+(the rails have a gap there) and wraps round the battery, like Huntsman's. The older mounts ran the strap through a
+window in each rail, and that piece snapped every time: tightening the strap pulled the rail above the window off the
+floor, which pulls the print's layers apart. Now the strap turns round a solid 4 mm pad roof with the battery
+pressing on it. The battery sits 6.2 mm lower than before. Use velcro, not zip ties; thread the plain end first and
+check your strap is under 2 mm thick.
+
+FEA (`FEA/fea.py leg_mount`, held only at the 8 screws; stress pulling layers apart against 15 MPa, PETG-CF across
+layers, conservative; PAHT-CF's data sheet gives 47 MPa across layers):
+
+| Load | Across layers, new | Safety factor, new | Old windows |
+|---|---|---|---|
+| velcro pulled snug, 20 N a side (EST) | 3.2 MPa | 4.7 | 2.9 |
+| 8 g hard landing on top of that (27 N a side) | 4.0 MPa | 3.7 | 2.1 |
+| strap pulled as hard as a hand can, 50 N a side (EST) | 7.9 MPa | 1.9 (3.1 in PAHT-CF at 25) | 1.1 |
+
+The 50 N peak sits at the root of a short rail stub, not on anything that carries the strap. A first version with a
+2.4 mm pad roof bent too much (14.6 MPa in the roof at 50 N), so the roof is 4 mm.
+
+**Printing.** Print the mount and feet in dry PAHT-CF: `landing-leg.gcode.3mf` (mount + 2 feet, Bambu PAHT-CF X2D
+preset, 6 walls, 40 % gyroid, Engineering plate with glue, no supports), 123 g, 6 h 4 min. The leg and skid clamps
+are split clamps: PAHT-CF is about twice as stiff as PETG, so they take more torque to close but still close well
+within what it can bend. Its shrink differs from PETG though, so print `Huntsman/.../Fit Test/paht-cf-clamp-check.gcode.3mf`
+(one foot + one Huntsman rod clamp, 1 h 20 min) first and check a tube and the skid slide in and clamp. Guards:
+`propeller-guard.3mf`: two V3 guards nested on one X2D plate (Bambu PETG Basic, 4 walls 25 %, no brim: no room for one), about 2 h 57 min and 78.5 g a plate in a test slice; print it 3 times. `propeller-guard.gcode.3mf` is still V2.
 
 ## Whole drone
 
-About **1878** g with the battery, guards and printed parts. The centre of mass
+About **1887** g with the battery, guards and printed parts. The centre of mass
 is 1.7 mm forward of the frame centre and 0.7 mm to the right, which is fine; sliding the battery about 9 mm back centres it.
 
 Why the camera sits where it does: under the front gap, tilted 10° down. No arm is straight ahead. Flying forward

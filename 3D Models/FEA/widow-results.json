@@ -1,0 +1,287 @@
+{
+ "tets": 21256,
+ "split_nodes": 0,
+ "bolt_tied_nodes": 0,
+ "bolts_xz": [],
+ "friction_N_per_screw_EST": 120.0,
+ "hand push 1 kg": {
+  "load_N": 9.8,
+  "clamped": {
+   "max_vm_MPa": 6.86,
+   "max_vm_3mm_from_supports_MPa": 6.86,
+   "sf_vs_strength": 4.37,
+   "max_disp_mm": 2.96,
+   "peak_at_mm": [
+    100.5,
+    -35.9,
+    17.4
+   ],
+   "max_across_layers_MPa": 3.63,
+   "sf_across_layers": 8.27,
+   "across_layers_peak_at_mm": [
+    108.4,
+    1.1,
+    20.1
+   ],
+   "ring_moves_toward_prop_mm": 1.54,
+   "tip_gap_mm": 6.4,
+   "contact_rounds": 1,
+   "cg_steps": 128,
+   "split_faces_touching": null,
+   "split_opens_mm": null,
+   "clamp_guard": {
+    "in_plane_N": 9.8,
+    "twist_Nmm": 0
+   },
+   "clamp_use_of_friction": 0.02
+  },
+  "slipped": {
+   "max_vm_MPa": 6.98,
+   "max_vm_3mm_from_supports_MPa": 6.98,
+   "sf_vs_strength": 4.3,
+   "max_disp_mm": 3.09,
+   "peak_at_mm": [
+    100.5,
+    -35.9,
+    17.4
+   ],
+   "max_across_layers_MPa": 3.6,
+   "sf_across_layers": 8.33,
+   "across_layers_peak_at_mm": [
+    108.4,
+    1.1,
+    20.1
+   ],
+   "ring_moves_toward_prop_mm": 1.58,
+   "tip_gap_mm": 6.4,
+   "contact_rounds": 1,
+   "cg_steps": 128,
+   "split_faces_touching": null,
+   "split_opens_mm": null
+  }
+ },
+ "front bump 1 g": {
+  "load_N": 18.5,
+  "clamped": {
+   "max_vm_MPa": 12.94,
+   "max_vm_3mm_from_supports_MPa": 12.94,
+   "sf_vs_strength": 2.32,
+   "max_disp_mm": 5.59,
+   "peak_at_mm": [
+    100.5,
+    -35.9,
+    17.4
+   ],
+   "max_across_layers_MPa": 6.84,
+   "sf_across_layers": 4.39,
+   "across_layers_peak_at_mm": [
+    108.4,
+    1.1,
+    20.1
+   ],
+   "ring_moves_toward_prop_mm": 2.9,
+   "tip_gap_mm": 6.4,
+   "contact_rounds": 1,
+   "cg_steps": 128,
+   "split_faces_touching": null,
+   "split_opens_mm": null,
+   "clamp_guard": {
+    "in_plane_N": 18.5,
+    "twist_Nmm": 0
+   },
+   "clamp_use_of_friction": 0.04
+  },
+  "slipped": {
+   "max_vm_MPa": 13.16,
+   "max_vm_3mm_from_supports_MPa": 13.16,
+   "sf_vs_strength": 2.28,
+   "max_disp_mm": 5.83,
+   "peak_at_mm": [
+    100.5,
+    -35.9,
+    17.4
+   ],
+   "max_across_layers_MPa": 6.79,
+   "sf_across_layers": 4.42,
+   "across_layers_peak_at_mm": [
+    108.4,
+    1.1,
+    20.1
+   ],
+   "ring_moves_toward_prop_mm": 2.98,
+   "tip_gap_mm": 6.4,
+   "contact_rounds": 1,
+   "cg_steps": 128,
+   "split_faces_touching": null,
+   "split_opens_mm": null
+  }
+ },
+ "side bump 1 g": {
+  "load_N": 18.5,
+  "clamped": {
+   "max_vm_MPa": 22.41,
+   "max_vm_3mm_from_supports_MPa": 22.41,
+   "sf_vs_strength": 1.34,
+   "max_disp_mm": 6.65,
+   "peak_at_mm": [
+    24.3,
+    17.8,
+    0.9
+   ],
+   "max_across_layers_MPa": 5.44,
+   "sf_across_layers": 5.52,
+   "across_layers_peak_at_mm": [
+    21.9,
+    -17.5,
+    1.6
+   ],
+   "ring_moves_toward_prop_mm": 1.82,
+   "tip_gap_mm": 6.4,
+   "contact_rounds": 1,
+   "cg_steps": 131,
+   "split_faces_touching": null,
+   "split_opens_mm": null,
+   "clamp_guard": {
+    "in_plane_N": 18.5,
+    "twist_Nmm": -2027
+   },
+   "clamp_use_of_friction": 0.53
+  },
+  "slipped": {
+   "max_vm_MPa": 22.25,
+   "max_vm_3mm_from_supports_MPa": 22.25,
+   "sf_vs_strength": 1.35,
+   "max_disp_mm": 6.91,
+   "peak_at_mm": [
+    24.3,
+    17.8,
+    0.9
+   ],
+   "max_across_layers_MPa": 5.41,
+   "sf_across_layers": 5.55,
+   "across_layers_peak_at_mm": [
+    21.9,
+    -17.5,
+    1.6
+   ],
+   "ring_moves_toward_prop_mm": 1.91,
+   "tip_gap_mm": 6.4,
+   "contact_rounds": 1,
+   "cg_steps": 131,
+   "split_faces_touching": null,
+   "split_opens_mm": null
+  }
+ },
+ "bump between struts 1 g": {
+  "load_N": 18.5,
+  "clamped": {
+   "max_vm_MPa": 17.82,
+   "max_vm_3mm_from_supports_MPa": 17.82,
+   "sf_vs_strength": 1.68,
+   "max_disp_mm": 6.32,
+   "peak_at_mm": [
+    100.0,
+    37.3,
+    17.4
+   ],
+   "max_across_layers_MPa": 11.23,
+   "sf_across_layers": 2.67,
+   "across_layers_peak_at_mm": [
+    98.5,
+    47.2,
+    20.2
+   ],
+   "ring_moves_toward_prop_mm": 3.56,
+   "tip_gap_mm": 6.4,
+   "contact_rounds": 1,
+   "cg_steps": 131,
+   "split_faces_touching": null,
+   "split_opens_mm": null,
+   "clamp_guard": {
+    "in_plane_N": 18.5,
+    "twist_Nmm": -7
+   },
+   "clamp_use_of_friction": 0.04
+  },
+  "slipped": {
+   "max_vm_MPa": 18.04,
+   "max_vm_3mm_from_supports_MPa": 18.04,
+   "sf_vs_strength": 1.66,
+   "max_disp_mm": 6.63,
+   "peak_at_mm": [
+    100.0,
+    37.3,
+    17.4
+   ],
+   "max_across_layers_MPa": 11.39,
+   "sf_across_layers": 2.63,
+   "across_layers_peak_at_mm": [
+    98.5,
+    47.2,
+    20.2
+   ],
+   "ring_moves_toward_prop_mm": 3.65,
+   "tip_gap_mm": 6.4,
+   "contact_rounds": 1,
+   "cg_steps": 131,
+   "split_faces_touching": null,
+   "split_opens_mm": null
+  }
+ },
+ "lifted by the ring 1 kg": {
+  "load_N": 9.8,
+  "clamped": {
+   "max_vm_MPa": 20.0,
+   "max_vm_3mm_from_supports_MPa": 20.0,
+   "sf_vs_strength": 1.5,
+   "max_disp_mm": 8.03,
+   "peak_at_mm": [
+    23.1,
+    14.4,
+    10.4
+   ],
+   "max_across_layers_MPa": 8.21,
+   "sf_across_layers": 3.66,
+   "across_layers_peak_at_mm": [
+    24.0,
+    -13.0,
+    10.4
+   ],
+   "ring_moves_toward_prop_mm": 2.81,
+   "tip_gap_mm": 6.4,
+   "contact_rounds": 1,
+   "cg_steps": 134,
+   "split_faces_touching": null,
+   "split_opens_mm": null,
+   "clamp_guard": {
+    "in_plane_N": 0.0,
+    "twist_Nmm": 0
+   },
+   "clamp_use_of_friction": 0.0
+  },
+  "slipped": {
+   "max_vm_MPa": 20.19,
+   "max_vm_3mm_from_supports_MPa": 20.19,
+   "sf_vs_strength": 1.49,
+   "max_disp_mm": 8.51,
+   "peak_at_mm": [
+    23.1,
+    14.4,
+    10.4
+   ],
+   "max_across_layers_MPa": 8.2,
+   "sf_across_layers": 3.66,
+   "across_layers_peak_at_mm": [
+    24.0,
+    -13.0,
+    10.4
+   ],
+   "ring_moves_toward_prop_mm": 2.95,
+   "tip_gap_mm": 6.4,
+   "contact_rounds": 1,
+   "cg_steps": 134,
+   "split_faces_touching": null,
+   "split_opens_mm": null
+  }
+ }
+}

@@ -2,19 +2,32 @@
  "camera_view_blocked_pct": 1.6,
  "off_bottom_plate": [],
  "off_battery_plate": [],
- "clashes": [],
- "total_g": 1878.1,
- "table_total_g": 1878.07,
+ "clashes": [
+  [
+   "flight controller foam mount #1",
+   "gps metal stand foot"
+  ],
+  [
+   "printed canopy",
+   "radio RC receiver RadioLink R9DS"
+  ],
+  [
+   "printed canopy",
+   "radio telemetry SiK V3 915MHz"
+  ]
+ ],
+ "total_g": 1983.0,
+ "table_total_g": 1982.97,
  "cg_mm": [
-  1.7,
-  -0.7,
-  9.9
+  2.5,
+  0.1,
+  8.4
  ],
  "mass_mismatches": [],
  "position_mismatches": [],
  "n_bad_pos": 0,
- "parts": 57,
- "part_files": 25,
+ "parts": 61,
+ "part_files": 21,
  "sim": {
   "items": [
    [
@@ -43,7 +56,7 @@
     [
      0,
      0,
-     42.11
+     32.99
     ],
     0
    ],
@@ -89,7 +102,7 @@
    ],
    [
     "printed propeller guard #1",
-    33.7,
+    38.0,
     [
      187.06148721743875,
      -107.99999999999999,
@@ -139,7 +152,7 @@
    ],
    [
     "printed propeller guard #2",
-    33.7,
+    38.0,
     [
      187.06148721743875,
      107.99999999999999,
@@ -189,7 +202,7 @@
    ],
    [
     "printed propeller guard #3",
-    33.7,
+    38.0,
     [
      1.3226185430791415e-14,
      216.0,
@@ -239,7 +252,7 @@
    ],
    [
     "printed propeller guard #4",
-    33.7,
+    38.0,
     [
      -187.06148721743875,
      107.99999999999999,
@@ -289,7 +302,7 @@
    ],
    [
     "printed propeller guard #5",
-    33.7,
+    38.0,
     [
      -187.06148721743872,
      -108.00000000000003,
@@ -339,7 +352,7 @@
    ],
    [
     "printed propeller guard #6",
-    33.7,
+    38.0,
     [
      -3.967855629237424e-14,
      -216.0,
@@ -349,7 +362,7 @@
    ],
    [
     "printed landing leg mount",
-    79.2,
+    88.3,
     [
      0,
      0,
@@ -418,12 +431,42 @@
     0
    ],
    [
-    "flight controller foam mount",
-    8,
+    "flight controller foam mount #1",
+    2,
     [
-     0,
-     14,
-     46.11
+     26.40559159102154,
+     -11.19238815542512,
+     36.99
+    ],
+    0
+   ],
+   [
+    "flight controller foam mount #2",
+    2,
+    [
+     5.192388155425114,
+     -32.40559159102154,
+     36.99
+    ],
+    0
+   ],
+   [
+    "flight controller foam mount #3",
+    2,
+    [
+     -13.192388155425114,
+     28.40559159102154,
+     36.99
+    ],
+    0
+   ],
+   [
+    "flight controller foam mount #4",
+    2,
+    [
+     -34.40559159102154,
+     7.192388155425119,
+     36.99
     ],
     0
    ],
@@ -431,9 +474,9 @@
     "flight controller Pixhawk 6X Mini baseboard",
     31.5,
     [
-     0,
-     14,
-     56.21
+     -4,
+     -2,
+     47.09
     ],
     0
    ],
@@ -441,19 +484,39 @@
     "flight controller Pixhawk 6X Mini FMU",
     23,
     [
+     -4,
+     -2,
+     62.589999999999996
+    ],
+    0
+   ],
+   [
+    "printed canopy",
+    70.0,
+    [
      0,
-     14,
-     71.71000000000001
+     0,
+     33.99
+    ],
+    0
+   ],
+   [
+    "gps metal stand foot",
+    5,
+    [
+     33.0,
+     3.8,
+     35.49
     ],
     0
    ],
    [
     "gps metal stand base",
-    15,
+    10,
     [
-     -13.2,
-     -30.5,
-     55.61
+     33.0,
+     3.8,
+     47.99
     ],
     0
    ],
@@ -461,29 +524,19 @@
     "gps metal stand rod",
     15,
     [
-     -13.2,
-     -30.5,
-     140.61
+     33.0,
+     3.8,
+     100.49000000000001
     ],
     0
    ],
    [
-    "gps H-RTK F9P Helical module",
-    38.25,
+    "gps H-RTK F9P Helical",
+    57.25,
     [
-     -13.2,
-     -30.5,
-     219.56
-    ],
-    0
-   ],
-   [
-    "gps H-RTK F9P Helical antenna",
-    19,
-    [
-     -13.2,
-     -30.5,
-     255.51000000000002
+     33.0,
+     3.8,
+     141.99
     ],
     0
    ],
@@ -491,9 +544,9 @@
     "radio telemetry SiK V3 915MHz",
     15,
     [
-     0,
-     66,
-     48.46
+     -60.1,
+     -20.9,
+     35.49
     ],
     0
    ],
@@ -501,9 +554,9 @@
     "radio RC receiver RadioLink R9DS",
     12.53,
     [
-     46,
-     -28,
-     50.61
+     1.2,
+     53.8,
+     33.99
     ],
     0
    ],
@@ -553,7 +606,7 @@
     [
      0,
      0,
-     37.61
+     28.490000000000002
     ],
     0
    ],
@@ -583,7 +636,7 @@
     [
      -13.0,
      0,
-     -35.55
+     -57.81
     ],
     0
    ]
@@ -622,14 +675,14 @@
   ],
   "prop_d": 203.0,
   "imu": [
-   0,
-   14,
-   71.71000000000001
+   -4,
+   -2,
+   62.589999999999996
   ],
   "gps": [
-   -13.2,
-   -30.5,
-   255.51000000000002
+   33.0,
+   3.8,
+   184.39000000000001
   ],
   "camera": [
    84.21,

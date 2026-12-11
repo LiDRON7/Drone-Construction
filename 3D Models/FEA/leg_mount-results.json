@@ -1,0 +1,63 @@
+{
+ "material": "PETG-CF (PAHT-CF/PETG-CF, across layers, conservative)",
+ "E_MPa": 2500.0,
+ "nodes": 15614,
+ "tets": 55042,
+ "velcro cinched": {
+  "max_vm_MPa": 6.48,
+  "max_vm_3mm_from_supports_MPa": 5.04,
+  "sf_vs_strength": 2.98,
+  "max_disp_mm": 0.15,
+  "peak_at_mm": [
+   -21.2,
+   -23.9,
+   0.8
+  ],
+  "max_across_layers_MPa": 3.17,
+  "sf_across_layers": 4.72,
+  "across_layers_peak_at_mm": [
+   13.2,
+   -26.5,
+   6.2
+  ],
+  "strap_leg_N": 20.0
+ },
+ "hard landing 8 g": {
+  "max_vm_MPa": 4.75,
+  "max_vm_3mm_from_supports_MPa": 4.02,
+  "sf_vs_strength": 3.73,
+  "max_disp_mm": 0.1,
+  "peak_at_mm": [
+   39.8,
+   20.9,
+   7.9
+  ],
+  "max_across_layers_MPa": 4.01,
+  "sf_across_layers": 3.74,
+  "across_layers_peak_at_mm": [
+   39.8,
+   20.9,
+   7.9
+  ],
+  "strap_leg_N": 27.1
+ },
+ "hard pull": {
+  "max_vm_MPa": 16.2,
+  "max_vm_3mm_from_supports_MPa": 12.59,
+  "sf_vs_strength": 1.19,
+  "max_disp_mm": 0.38,
+  "peak_at_mm": [
+   -21.2,
+   -23.9,
+   0.8
+  ],
+  "max_across_layers_MPa": 7.94,
+  "sf_across_layers": 1.89,
+  "across_layers_peak_at_mm": [
+   13.2,
+   -26.5,
+   6.2
+  ],
+  "strap_leg_N": 50.0
+ }
+}

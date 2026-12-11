@@ -1,0 +1,30 @@
+{
+ "0 deg": {
+  "elec": 0,
+  "plate_in": 0,
+  "tube": 0,
+  "plate_rim": 0,
+  "examples": []
+ },
+ "15 deg": {
+  "elec": 0,
+  "plate_in": 0,
+  "tube": 0,
+  "plate_rim": 0,
+  "examples": []
+ },
+ "30 deg": {
+  "elec": 0,
+  "plate_in": 0,
+  "tube": 0,
+  "plate_rim": 0,
+  "examples": []
+ },
+ "45 deg": {
+  "elec": 0,
+  "plate_in": 0,
+  "tube": 0,
+  "plate_rim": 0,
+  "examples": []
+ }
+}

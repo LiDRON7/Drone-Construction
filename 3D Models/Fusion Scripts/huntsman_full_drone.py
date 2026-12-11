@@ -14,34 +14,38 @@ GROUND_Z = -245.3                  # bottom of the skid feet in the model
 TOP = 1.6                          # top face of the top plate
 # must match huntsman_payload.py
 Z_PT, ROD_Y, CLAMP_X, LID_OPT, LID_D, LID_H = -48.0, 30.0, (-112.0, -40.0, 56.0), 37.8, 103.3, 71.7
-LID_AX_X, LID_AX_Z, CAM_C, CAM_LENS, TILT = 41.65, -105.65, (120.37, 20.97), (132.16, 23.05), 10.0   # camera points are print coords
+LID_AX_X, LID_AX_Z, CAM_O, TILT = 41.65, -105.65, (136.28, 51.7), 10.0   # CAM_O: OAK-D origin (RGB lens axis), print (x, z): result 'cam_origin_print_xz'
 # LiDAR lies with its spin axis across the drone (y), base on the left: it scans front to back
 BAT_X0, BAT_X1 = -24.0, -68.5
-CARRIER_G, CLAMP_G, STRAP_G = 176.4, 6.3, 7.4   # PAHT-CF as sliced (X2D, 221.4 g together, split by volume): carrier + interface-box plate, each rod clamp, LiDAR strap
-HFOV, VFOV = 72.0, 56.0            # OAK-D Pro RGB, deg
-GPS_UP = 170.0                     # measured: the metal stand holds the GPS module's underside this far above the top plate
+CARRIER_G, CLAMP_G, STRAP_G, BUMPER_G = 200.3, 6.3, 7.4, 104.0   # bumpers TPU for AMS, the rest PAHT-CF; as sliced (X2D, 245.6 g together with the brim, split by volume): carrier + interface-box plate, each rod clamp, LiDAR strap
+HFOV, VFOV = 69.0, 55.0            # OAK-D RGB (IMX378), Luxonis docs, deg
+GPS_UP = 170.0                     # measured: the metal stand holds the GPS module's underside this far above its base
+CANOPY_UP, GX, GY = 41.6, -58.0, 32.0   # printed canopy (cad/canopy/canopy.py): roof top above the plate; the GPS stand stands on the roof here
+GB = TOP + CANOPY_UP                 # where the stand's base sits
+CANOPY_G, CANOPY_POSTS_G = 65.6, 12.5   # ASA, as sliced (78.9 g with the posts and brim), split by volume
 # name: (shape, size, centre, grams). Sizes x, y, z. 'cyl_x' = (diameter, length) along x.
 PARTS = {
     'lidar Velodyne Puck LITE':          ('cyl_y', (LID_D, LID_H), (LID_AX_X, 0, LID_AX_Z), 590),        # datasheet
-    'camera Luxonis OAK-D Pro':          ('cam', (14.28, 96.96, 29.45), (23.55 - 14.28) / 2 - 0.2, 77.69),   # body; 89.69 g measured in all
-    'camera Luxonis OAK-D Pro heatsink': ('cam', (8.87, 79, 25), (23.55 - 8.87) / 2 - 0.2 - 14.28, 12),     # fins stop ~9 mm from each end (as Widow)
-    'power battery 6S 5200 mAh':         ('box', (43.5, 133, 49.5), ((BAT_X0 + BAT_X1 + 1) / 2, 0, Z_PT - 4 - 24.75), 658),  # listing
-    'lidar Velodyne interface box':      ('box', (53, 75, 28), (-102.5, 0, Z_PT - 4 - 14), 80),        # EST size and weight
+    # OAK-D from Luxonis' enclosure STEP as 2 blocks, 0.1 mm off the wall (camera coords: x across, y up, z forward; real fit: FEA/camera_fit.py), 115 g split by size
+    'camera Luxonis OAK-D lens bar':     ('cam', (32.9, 110, 24), (0, 0, -8.45), 75),
+    'camera Luxonis OAK-D stem':         ('cam', (27.4, 50, 30.4), (0, -27.2, -11.2), 40),
+    'power battery 6S 5200 mAh':         ('box', (43.5, 133, 49.5), ((BAT_X0 + BAT_X1 + 1) / 2, 0, Z_PT - 4 - 6.2 - 24.75), 658),  # listing; sits on the 6.2 mm strap pads
+    'lidar Velodyne interface box':      ('box', (85, 85, 31.7), (-138.8, 0, Z_PT - 4 - 15.85), 80),   # Velodyne drawing 50-6001; weight EST; 1 in cable room ahead (huntsman_payload.py IFB_X)
     'power step-down 12V (LiDAR)':       ('box', (45, 26, 14), (-102.0, 0, Z_PT + 7), 25),             # EST, on top of the interface-box plate
     'flight controller foam mount':      ('box', (75, 46, 6), (0, 0, TOP + 3), 8),
     'flight controller Pixhawk 6X Mini': ('box', (72.8, 43.4, 31), (0, 0, TOP + 6 + 15.5), 54.49),    # measured, baseboard + FMU
-    'computer Raspberry Pi 5 with cooler': ('box', (85, 56, 20), (0, -60, TOP + 10), 99.92),          # measured weight, EST size
-    'radio telemetry SiK V3 915MHz':     ('box', (53, 28, 10.7), (35, 55, TOP + 5.35), 15),
-    'radio RC receiver RadioLink R9DS':  ('box', (24, 43, 15), (55, -42, TOP + 7.5), 12.53),
+    'computer Raspberry Pi 5 with cooler': ('box', (85, 56, 20), (0, -51, TOP + 10), 99.92),          # measured weight, EST size; 4 mm in from the canopy rim
+    'radio telemetry SiK V3 915MHz':     ('box', (28, 53, 10.7), (30, 50, TOP + 1.5 + 5.35), 15),   # on velcro, SMA out through the canopy's rim notch (as the assembly manual)
+    'radio RC receiver RadioLink R9DS':  ('box', (24, 43, 15), (55, -42, TOP + 7.5), 12.53),   # ends at x 67: the canopy's front post starts at 68
     'power step-down 5V (Pi)':           ('box', (20, 16, 8), (-55, -55, TOP + 4), 15),
     'power module Holybro PM02D':        ('box', (20, 16, 10), (-55, 0, TOP + 5), 20),
-    'gps metal stand base':              ('cyl_z', (22, 25), (-55, 40, TOP + 12.5), 15),                # bought stand (IMG_8897), EST size and weight
-    'gps metal stand rod':               ('cyl_z', (5, GPS_UP - 25), (-55, 40, TOP + (25 + GPS_UP) / 2), 15),   # EST diameter and weight
-    'gps H-RTK F9P Helical module':      ('box', (53.86, 35.3, 12.9), (-55, 40, TOP + GPS_UP + 6.45), 38.25),
-    'gps H-RTK F9P Helical antenna':     ('cyl_z', (27.5, 59), (-55, 40, TOP + GPS_UP + 12.9 + 29.5), 19),
+    'gps metal stand base':              ('cyl_z', (22, 25), (GX, GY, GB + 12.5), 15),                # bought stand (IMG_8897), EST size and weight
+    'gps metal stand rod':               ('cyl_z', (5, GPS_UP - 25), (GX, GY, GB + (25 + GPS_UP) / 2), 15),   # EST diameter and weight
+    'gps H-RTK F9P Helical module':      ('box', (53.86, 35.3, 12.9), (GX, GY, GB + GPS_UP + 6.45), 38.25),
+    'gps H-RTK F9P Helical antenna':     ('cyl_z', (27.5, 59), (GX, GY, GB + GPS_UP + 12.9 + 29.5), 19),
 }
 # not modelled as blocks (the Tarot model has them, or they spread evenly): weight only, centred on the frame
-SPREAD = {'printed propeller guards x6': (6 * 58.2, 15), 'frame Tarot 680 PRO with landing gear (EST)': (790, -40), 'motors Tarot 4108 380KV x6': (540, 10),
+SPREAD = {'printed propeller guards x6': (6 * 92.0, 15), 'frame Tarot 680 PRO with landing gear (EST)': (790, -40), 'motors Tarot 4108 380KV x6': (540, 10),
           'ESC Aikon AK8 80A x6 (EST)': (300, -10), 'props 1355 x6 (EST)': (180, 25), 'wiring (EST)': (120, -20)}
 
 for d in [d for d in app.documents if d.name.startswith('Huntsman full drone')]:
@@ -52,7 +56,8 @@ root = des.rootComponent
 P3 = lambda x, y, z: adsk.core.Point3D.create(cm(x), cm(y), cm(z))
 V3 = lambda x, y, z: adsk.core.Vector3D.create(x, y, z)
 tbm = adsk.fusion.TemporaryBRepManager.get()
-cam_at = lambda k: (CAM_C[0] + k * math.cos(math.radians(TILT)), 0, Z_PT - CAM_C[1] - k * math.sin(math.radians(TILT)))
+st_, ct_ = math.sin(math.radians(TILT)), math.cos(math.radians(TILT))
+cam_at = lambda p: (CAM_O[0] - p[1] * st_ + p[2] * ct_, -p[0], Z_PT - (CAM_O[1] + p[1] * ct_ + p[2] * st_))   # upside down, tilted: camera -> flight
 
 def new_occ(name, M=None):
     occ = root.occurrences.addNewComponent(M or adsk.core.Matrix3D.create()); occ.component.name = name; return occ
@@ -81,11 +86,15 @@ for x in CLAMP_X:
         M = rot((0, 0, 1), 0 if sy > 0 else 180, (x, sy * ROD_Y, Z_PT))
         clamps.append(import_step(os.path.join(CARRIER, 'rod-clamp.step'), f'printed rod clamp', M))
 strap = import_step(os.path.join(CARRIER, 'lidar-strap.step'), 'printed lidar strap', rot((1, 0, 0), 180, (0, 0, Z_PT)))
-ours = [carrier, strap] + clamps
+BUMPER = os.path.join(HUNT, 'Printed Parts', 'LiDAR Bumper')
+bumpers = [import_step(os.path.join(BUMPER, f'lidar-bumper-{s}.step'), f'printed lidar bumper {s}', rot((1, 0, 0), 180, (0, 0, Z_PT))) for s in ('left', 'right')]
+CANOPY = os.path.join(HUNT, 'Printed Parts', 'Canopy')
+canopy = [import_step(os.path.join(CANOPY, f), n, rot((0, 0, 1), 0, (0, 0, TOP))) for f, n in (('canopy.step', 'printed canopy'), ('canopy-post.step', 'printed canopy posts'))]
+ours = [carrier, strap] + clamps + bumpers + canopy
 ESC_R = 165.0                    # EST: where the ESCs sit along the arms (for the inertia)
 GUARD = os.path.join(HUNT, 'Printed Parts', 'Propeller Guard')
 MOUNT_Z, HUB_T = -4.89, 3.0      # top of the Tarot motor plate (model); the guard's hub under each motor lifts it this much
-ARM_ANGS, ARM_R, RING_R, RING_Z, RING_HALF = (30, 90, 150, -150, -90, -30), 343.0, 173.75, (MOUNT_Z, MOUNT_Z + 40.8), 95.0   # huntsman_propeller_guard.py
+ARM_ANGS, ARM_R, RING_R, RING_Z, RING_HALF = (30, 90, 150, -150, -90, -30), 343.0, 189.95, (MOUNT_Z, MOUNT_Z + 40.8), 90.0   # huntsman_propeller_guard.py
 for o in [o for o in root.allOccurrences if 'motor v5' in o.name or 'propeller v4' in o.name]:
     T = o.transform2; T.translation = adsk.core.Vector3D.create(T.translation.x, T.translation.y, T.translation.z + cm(HUB_T)); o.transform2 = T
 for a in ARM_ANGS:                     # guard local coords: motor axis at 0, x outward, z = motor mount top
@@ -94,9 +103,9 @@ for a in ARM_ANGS:                     # guard local coords: motor axis at 0, x 
 for name, (shape, size, c, g) in PARTS.items():
     if shape == 'box':
         b = tbm.createBox(adsk.core.OrientedBoundingBox3D.create(P3(*c), V3(1, 0, 0), V3(0, 1, 0), cm(size[0]), cm(size[1]), cm(size[2])))
-    elif shape == 'cam':                # c = mm forward along the camera axis from the pocket centre
-        t = math.radians(TILT); c = cam_at(c); PARTS[name] = (shape, size, c, g)
-        b = tbm.createBox(adsk.core.OrientedBoundingBox3D.create(P3(*c), V3(math.cos(t), 0, -math.sin(t)), V3(0, 1, 0), cm(size[0]), cm(size[1]), cm(size[2])))
+    elif shape == 'cam':                # c = block centre in camera coords; size = (along its z, x, y)
+        c = cam_at(c); PARTS[name] = (shape, size, c, g)
+        b = tbm.createBox(adsk.core.OrientedBoundingBox3D.create(P3(*c), V3(ct_, 0, -st_), V3(0, 1, 0), cm(size[0]), cm(size[1]), cm(size[2])))
     elif shape == 'cyl_y':
         b = tbm.createCylinderOrCone(P3(c[0], c[1] - size[1] / 2, c[2]), cm(size[0] / 2), P3(c[0], c[1] + size[1] / 2, c[2]), cm(size[0] / 2))
     else:
@@ -125,6 +134,10 @@ for r in des.analyzeInterference(ii):
 items = [(n, g, c) for n, (s, z_, c, g) in PARTS.items()]
 cc = carrier.physicalProperties.centerOfMass
 items += [('printed lidar strap', STRAP_G, (LID_AX_X, -28.15, LID_AX_Z - 40)), ('printed payload carrier', CARRIER_G, (cc.x * 10, cc.y * 10, cc.z * 10)), ('printed rod clamps x6', 6 * CLAMP_G, (-37, 0, Z_PT + 10))]
+for b, share in zip(bumpers, (0.23, 0.77)):   # TPU for AMS as sliced (lidar-bumpers-tpu-for-ams.gcode.3mf), split by volume
+    bc = b.physicalProperties.centerOfMass; items.append((b.component.name, BUMPER_G * share, (bc.x * 10, bc.y * 10, bc.z * 10)))
+for o, g in zip(canopy, (CANOPY_G, CANOPY_POSTS_G)):
+    oc = o.physicalProperties.centerOfMass; items.append((o.component.name, g, (oc.x * 10, oc.y * 10, oc.z * 10)))
 items += [(n, g, (0, 0, z)) for n, (g, z) in SPREAD.items()]
 M_tot = sum(g for _, g, _ in items)
 cg = [sum(g * c[i] for _, g, c in items) / M_tot for i in range(3)]
@@ -136,7 +149,7 @@ def aabb(o):
 leaves = [o for o in root.allOccurrences if o.bRepBodies.count and o.fullPathName.startswith('Tarot 680 PRO frame')]
 boxes = [(o.name, aabb(o)) for o in leaves if 'propeller' not in o.name]
 props = [aabb(o) for o in leaves if 'propeller' in o.name]
-boxes += [(o.component.name, aabb(o)) for o in ours if 'guard' not in o.component.name and o.component.name not in ('lidar Velodyne Puck LITE', 'printed payload carrier', 'printed lidar strap', 'camera Luxonis OAK-D Pro', 'camera Luxonis OAK-D Pro heatsink')]
+boxes += [(o.component.name, aabb(o)) for o in ours if 'guard' not in o.component.name and o.component.name not in ('lidar Velodyne Puck LITE', 'printed payload carrier', 'printed lidar strap', 'camera Luxonis OAK-D lens bar', 'camera Luxonis OAK-D stem')]
 def hit(o, d, box, tmax=30000.0):
     t0, t1 = 0.0, tmax
     for i in range(3):
@@ -182,7 +195,7 @@ right = next(th for th in range(0, 181) if not clear(-th)) - 1
 h3 = 3000.0
 strip_w = 2 * h3 * math.tan(math.radians(15)) / 1000   # across the drone: the 16 beams' +/-15 deg
 # camera: rays over its view
-L = (CAM_LENS[0], 0.0, Z_PT - CAM_LENS[1])
+L = cam_at((0, 0, 8.0))                # RGB lens: front of the lens cover
 seen = {}
 n_rays = 0
 for a in range(-int(HFOV / 2), int(HFOV / 2) + 1, 4):

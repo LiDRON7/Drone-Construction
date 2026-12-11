@@ -7,9 +7,16 @@
 #            square, so the holes are kidney slots that take either pair on either diagonal.
 #   struts - 4 T ribs printed flat (flange on the bed, web up the middle), roots widened at the hub. Hub thick under
 #            the motor bell, then up a 45 deg ramp to full height.
-#   ring   - open ring round the outer 190 deg of the prop: solid band at the prop tips with a lip round its top edge,
-#            a diagonal lattice of 45 deg bars below it, a narrow inward flange on the bed, a fin outside the ring at
-#            each strut end. Wall = 3 lines of 0.43.
+#   collar - V3: a 45 deg wedge ring round the hub where the struts leave it, open at the back for the motor wires. FEA
+#            (../FEA/guard_split.py) showed the guard's weak point is not the ring but the 2 mm strut roots under the
+#            bell: every bump and lift bent them there. The collar ties the struts together so the hub disc's whole
+#            circumference takes it, not 2 narrow strips.
+#   ring   - open ring round the outer 190 deg of the prop: solid band at the prop tips, a diagonal lattice of 45 deg
+#            bars below it, and two blunt rims: a raked visor flaring out from the top edge and a flat skirt on the bed
+#            (inward and outward). Wall = 4 lines of 0.43.
+#   blades - V3: a swept gusset on top of each strut end, rising inside the ring to the bottom of the band (the tip gap
+#            is only 6.4 mm, so nothing inside the ring reaches the prop's height). They replace the triangular fins
+#            that stuck out past the ring: nothing outside the ring is pointed now.
 # Why this shape (FEA, ../FEA/fea.py widow_guard): the old guard's solid 2 mm ring carried almost no stress while its
 # 2 mm flat spoke roots were at the PETG limit under a 1 kg push. Material moved from the ring to the roots and struts.
 # Prints in one piece, flat (as built, hub on the bed), 3 walls, 15 % infill, PETG.
@@ -24,13 +31,17 @@ BAND_UP, BAND_DN = 5.0, 5.0        # solid band from PROP_Z - BAND_DN to PROP_Z 
 ARC_HALF = 95.0                    # deg each side of outward; neighbours at 216 mm overlap past ~103
 FL_W, FL_T = 3.0, 1.2              # inward flange along the ring bottom (on the bed)
 HUB_R, CENTER_D = 15.0, 10.5       # hub disc (motor base 27.47); hole for the bearing boss and circlip
+COL_T, COL_HALF = 1.7, 125.0       # collar: cone wall (4 lines); it spans +-this many deg from outward (back left open for wires)
 HOLE_D, HOLE_R_MIN, HOLE_R_MAX = 3.4, 8.0, 9.5   # M3; 16 mm pair, 19 mm pair
 HOLE_ANG0, HOLE_ANG_TOL = 45.0, 6.0   # pairs sit on the diagonals to the arm; photo shows ~5 deg off, slots cover +-6
 STRUTS = ((40.0, 20.0), (-40.0, -20.0), (100.0, 75.0), (-100.0, -75.0))   # (angle at the hub, angle at the ring), deg
-STRUT_W, STRUT_FT, STRUT_WEB, STRUT_H = 7.0, 1.2, 1.3, 11.0  # strut flange width, flange thickness, web (3 lines), height
-ROOT_W, ROOT_L = 12.0, 7.0         # strut roots widen to this at the hub, over this length (hub thick, under the bell)
-TOP_LIP = 5.0                      # triangular lip outside the ring's top edge, 45 deg underneath (prints without supports)
-BUT_D, BUT_T = 12.0, 1.5           # buttress at each strut end: radial depth at the bed (to 0 at the top), thickness
+STRUT_W, STRUT_FT, STRUT_WEB, STRUT_H = 10.0, 1.2, 1.3, 11.0  # strut flange width (FEA: 7 bent sideways in a side bump), flange thickness, web (3 lines), height
+ROOT_W, ROOT_L = 18.0, 14.0        # strut roots widen to this at the hub, over this length (hub thick; FEA: a side bump twists the
+                                   # guard round the motor and bends the strut flanges sideways right at the hub)
+VIS_D, VIS_T = 5.0, 1.7            # visor: 45 deg plate flaring out from the ring to its top edge (prints without supports), reach, thickness
+FL_O = 5.0                         # skirt: the bed flange carries on this far outside the ring (stiffens the ring sideways)
+RIM_HALF = 80.0                    # visor and skirt stop here (deg): past the outer struts, short of the neighbour's ring
+GUS_D, GUS_T = 14.0, 2.0           # blade gusset on each strut end: reach inward along the strut at its top, thickness
 DIA_H, DIA_WEB = 9.0, 2.0          # diagonal lattice below the band: diamond size, bar width between diamonds
 NEIGHBOUR = 216.0                  # between neighbouring motors
 BED, BED_MARGIN = 256.0, 3.0       # Bambu Lab X2D bed (main nozzle); room for a 3 mm brim
@@ -47,16 +58,27 @@ lat0, lat1 = FL_T + 1.0, band0
 hb = DIA_H
 R_LOW = BELL_R + 3.3                           # struts stay hub-thick inside this radius
 pol = lambda r, a: (r * math.cos(math.radians(a)), r * math.sin(math.radians(a)))
-struts = [(pol(HUB_R - 1, ah), pol(r_in - 0.8, ar)) for ah, ar in STRUTS]   # ends just inside the wall
+struts = [(pol(HUB_R - 1, ah), pol(r_mid, ar)) for ah, ar in STRUTS]   # ends in the wall (r_in - 0.8 left a gap at the lattice)
+r_rim = r_in + RING_T + max(VIS_D, FL_O)       # outermost point of the ring (on the rims)
+vh = VIS_T * math.sqrt(2)                      # visor's vertical thickness
 
 # --- self-checks
 assert r_in - PROP_D / 2 >= 6, 'prop tips too close to the ring'
 assert STRUT_H <= PROP_LOW - 8, 'struts must stay 8 mm under the prop'
 assert lat1 - lat0 >= hb and hb <= 15, 'lattice band too short, or openings bridge too far'
 assert HOLE_R_MIN - HOLE_D / 2 - CENTER_D / 2 >= 1.0 and HOLE_R_MAX + HOLE_D / 2 <= HUB_R - 1.5, 'screw slots: web to the centre hole or hub edge'
-nb = pol(NEIGHBOUR, 120); end = pol(r_in + RING_T + TOP_LIP, ARC_HALF)
+assert top - VIS_D - vh >= band0 + 0.3, 'visor root must sit on the solid band (the lattice would cut it)'
+assert STRUT_H < band0 <= PROP_Z - BAND_DN, 'blades must stay under the band, below the prop'
+nb = pol(NEIGHBOUR, 120); end = pol(r_in + RING_T, ARC_HALF)
 d_end = math.hypot(end[0] - nb[0], end[1] - nb[1])
 assert d_end - PROP_D / 2 >= 15, 'ring end too close to the neighbouring prop'
+def outline(t):                                # our ring's outer edge at angle t (deg), rims included
+    return r_rim if abs(t) <= RIM_HALF else r_in + RING_T
+ours = [pol(outline(t / 4), t / 4) for t in range(-4 * int(ARC_HALF), 4 * int(ARC_HALF) + 1)]
+theirs = [(nb[0] + q[0] * math.cos(math.radians(60)) - q[1] * math.sin(math.radians(60)),      # neighbour: outward 60 deg
+           nb[1] + q[0] * math.sin(math.radians(60)) + q[1] * math.cos(math.radians(60))) for q in ours]
+ring_gap = min(math.hypot(a[0] - b[0], a[1] - b[1]) for a in ours[::4] for b in theirs[::4])
+assert ring_gap >= 6, f'neighbouring guards come within {ring_gap:.1f} mm'
 (p0, p1) = struts[0]
 L1 = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
 F_strut = AUW_KG * 9.81 * G_SIDE / (2 * (p1[0] - p0[0]) / L1)
@@ -123,13 +145,13 @@ def combine(comp, target, tools, op):
     ci = comp.features.combineFeatures.createInput(target, coll); ci.operation = op
     comp.features.combineFeatures.add(ci)
 
-def revolve(comp, pts, op, full=False, bodies=None):
+def revolve(comp, pts, op, full=False, bodies=None, half=ARC_HALF):
     sk = poly(sketch(comp, 'xz'), [(x, 0, z) for x, z in pts])
     ri = comp.features.revolveFeatures.createInput(sk.profiles.item(0), comp.zConstructionAxis, op)
     if full:
         ri.setAngleExtent(False, adsk.core.ValueInput.createByReal(2 * math.pi))
     else:
-        ri.setAngleExtent(True, adsk.core.ValueInput.createByReal(math.radians(ARC_HALF)))   # symmetric: angle is per side
+        ri.setAngleExtent(True, adsk.core.ValueInput.createByReal(math.radians(half)))   # symmetric: angle is per side
     if bodies:
         ri.participantBodies = bodies
     return comp.features.revolveFeatures.add(ri)
@@ -142,17 +164,20 @@ for (p0, p1) in struts:                # T ribs built along x, turned and moved 
     w, f_, t = STRUT_W / 2, STRUT_FT, STRUT_WEB / 2
     b = extrude(c, poly(sketch(c, 'yz'), [(0, -w, 0), (0, w, 0), (0, w, f_), (0, t, f_), (0, t, STRUT_H), (0, -t, STRUT_H),
                                           (0, -t, f_), (0, -w, f_)]), NEW, L).bodies.item(0)
-    move(c, [b], math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0])), (p0[0], p0[1], 0)); parts_.append(b)
+    Lw = L + RING_T / 2                                        # blade: on the strut's web, up the wall's inside to the band
+    g = extrude(c, poly(sketch(c, 'xz'), [(L - GUS_D, 0, STRUT_H - 0.5), (Lw, 0, STRUT_H - 0.5), (Lw, 0, band0)]), NEW, sym=GUS_T).bodies.item(0)
+    move(c, [b, g], math.degrees(math.atan2(p1[1] - p0[1], p1[0] - p0[0])), (p0[0], p0[1], 0)); parts_.append(b)
     ux, uy = (p1[0] - p0[0]) / L, (p1[1] - p0[1]) / L          # wide root: trapezoid from inside the hub, hub thick
     s0, s1 = (p0[0] - 3 * ux, p0[1] - 3 * uy), (p0[0] + ROOT_L * ux, p0[1] + ROOT_L * uy)
     extrude(c, poly(sketch(c, 'xy'), [(s0[0] - uy * ROOT_W / 2, s0[1] + ux * ROOT_W / 2, 0), (s1[0] - uy * w, s1[1] + ux * w, 0),
                                       (s1[0] + uy * w, s1[1] - ux * w, 0), (s0[0] + uy * ROOT_W / 2, s0[1] - ux * ROOT_W / 2, 0)]), NEW, HUB_T)
 revolve(c, [(0, HUB_T), (R_LOW, HUB_T), (R_LOW + STRUT_H - HUB_T + 1, STRUT_H + 1), (0, STRUT_H + 1)], CUT, full=True, bodies=parts_)
-for _, ar in STRUTS:                   # buttress: a triangular fin outside the ring, in line with the strut
-    b = extrude(c, poly(sketch(c, 'xz'), [(r_in + RING_T - 0.5, 0, 0), (r_in + RING_T + BUT_D, 0, 0), (r_in + RING_T - 0.5, 0, top)]),
-                NEW, sym=BUT_T).bodies.item(0)
-    move(c, [b], ar, (0, 0, 0))
-revolve(c, [(r_in + RING_T - 0.3, top), (r_in + RING_T + TOP_LIP, top), (r_in + RING_T - 0.3, top - TOP_LIP)], NEW)   # top lip
+col_r = R_LOW + STRUT_H - HUB_T                # collar: under the struts' 45 deg ramp, up to their full height
+ct = COL_T * math.sqrt(2)                      # a 45 deg cone shell, COL_T thick, on a hub-thick disc out to its foot
+revolve(c, [(HUB_R - 1, 0), (R_LOW + ct, 0), (R_LOW + ct, HUB_T), (col_r + ct, STRUT_H), (col_r, STRUT_H), (R_LOW, HUB_T), (HUB_R - 1, HUB_T)], NEW, half=COL_HALF)
+ro = r_in + RING_T
+revolve(c, [(ro - 0.3, 0), (ro + FL_O, 0), (ro + FL_O, FL_T), (ro - 0.3, FL_T)], NEW, half=RIM_HALF)   # skirt
+revolve(c, [(ro - 0.3, top - VIS_D - vh), (ro + VIS_D, top - vh), (ro + VIS_D, top), (ro - 0.3, top - VIS_D - 0.3)], NEW, half=RIM_HALF)   # visor, blunt edge
 extrude(c, circle(sketch(c, 'xy'), (0, 0, 0), 2 * HUB_R), NEW, HUB_T)
 combine(c, ring, [b for b in c.bRepBodies if b != ring], JOIN)
 body = c.bRepBodies.item(0)
@@ -170,7 +195,7 @@ def clip(pts, z, keep_above):          # Sutherland-Hodgman against one horizont
     return out
 cutters, pitch = [], hb + DIA_WEB * math.sqrt(2)
 t_max = math.radians(ARC_HALF) * r_mid - hb / 2 - 3
-avoid = [(math.radians(ar) * r_mid, STRUT_W / 2 + BUT_T + 2) for _, ar in STRUTS]
+avoid = [(math.radians(ar) * r_mid, STRUT_W / 2 + 2) for _, ar in STRUTS]
 for row in range(int((lat1 - lat0) // (pitch / 2)) + 2):
     zc = lat0 + row * pitch / 2
     for k in range(-int(t_max // pitch) - 1, int(t_max // pitch) + 2):
@@ -219,5 +244,5 @@ vp = app.activeViewport
 cam = vp.camera; cam.viewOrientation = adsk.core.ViewOrientations.IsoTopRightViewOrientation; cam.isFitView = True; vp.camera = cam
 vp.saveAsImageFile(os.path.join(OUT, 'propeller-guard-preview.png'), 1200, 800)
 {'strut_buckling_sf': round(P_cr / F_strut, 2), 'strut_len_mm': round(L1, 1), 'ring_r_in': r_in, 'ring_z': [0, top],
- 'diamonds': len(cutters), 'ring_end_to_neighbour_prop_mm': round(d_end - PROP_D / 2, 1),
+ 'diamonds': len(cutters), 'ring_end_to_neighbour_prop_mm': round(d_end - PROP_D / 2, 1), 'neighbour_guard_gap_mm': round(ring_gap, 1),
  'volume_cm3': round(body.physicalProperties.volume, 2), 'span_mm': span}

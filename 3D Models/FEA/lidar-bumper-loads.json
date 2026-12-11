@@ -1,0 +1,513 @@
+{
+ "inputs": {
+  "crush_N": 1095.0,
+  "friction": 0.3,
+  "lidar_N": 590,
+  "insert_pull_bar_N_EST": 300.0,
+  "strength_across_layers_MPa": 25.0
+ },
+ "straight": {
+  "left": {
+   "tension_N": [
+    0.8,
+    66.0,
+    0.9,
+    65.0
+   ],
+   "tpu_vm_p999_MPa": 57.5,
+   "foot_moves_mm": [
+    -0.02,
+    -0.82,
+    -2.1
+   ]
+  },
+  "right": {
+   "tension_N": [
+    10.3,
+    5.6,
+    2.2,
+    15.3
+   ],
+   "tpu_vm_p999_MPa": 73.5,
+   "foot_moves_mm": [
+    -0.02,
+    -2.57,
+    -4.93
+   ]
+  },
+  "carrier": {
+   "hot_spots": [
+    {
+     "at": [
+      -24.5,
+      41.6,
+      5.1
+     ],
+     "MPa": 53.1,
+     "mm3_over_half": 20.11,
+     "mm3_over_strength": 7.41
+    },
+    {
+     "at": [
+      63.5,
+      27.5,
+      3.1
+     ],
+     "MPa": 52.5,
+     "mm3_over_half": 11.46,
+     "mm3_over_strength": 1.85
+    },
+    {
+     "at": [
+      -19.9,
+      22.8,
+      6.3
+     ],
+     "MPa": 31.7,
+     "mm3_over_half": 38.95,
+     "mm3_over_strength": 7.14
+    },
+    {
+     "at": [
+      -24.5,
+      64.4,
+      5.1
+     ],
+     "MPa": 31.0,
+     "mm3_over_half": 11.7,
+     "mm3_over_strength": 3.06
+    },
+    {
+     "at": [
+      90.4,
+      32.4,
+      5.3
+     ],
+     "MPa": 30.8,
+     "mm3_over_half": 152.07,
+     "mm3_over_strength": 29.24
+    }
+   ],
+   "layer_MPa": 53.1,
+   "layer_at": [
+    -24.5,
+    41.6,
+    5.1
+   ],
+   "layer_p999_MPa": 15.8,
+   "vm_MPa": 49.4,
+   "vm_at": [
+    -24.5,
+    40.9,
+    4.5
+   ],
+   "moves_mm": 2.09,
+   "clamp_screw_pull_N": [
+    75.6,
+    66.8,
+    123.6,
+    95.9,
+    92.5,
+    187.8,
+    198.7,
+    306.7
+   ],
+   "layer_at_inserts_MPa": {
+    "wall": [
+     4.3,
+     4.4,
+     4.7,
+     3.8
+    ],
+    "plate": [
+     3.6,
+     2.0,
+     8.0,
+     5.3
+    ],
+    "strap": [
+     15.5,
+     15.1
+    ]
+   }
+  }
+ },
+ "sideways +y": {
+  "left": {
+   "tension_N": [
+    29.2,
+    304.0,
+    28.2,
+    305.7
+   ],
+   "tpu_vm_p999_MPa": 81.9,
+   "foot_moves_mm": [
+    -0.02,
+    6.16,
+    -1.69
+   ]
+  },
+  "right": {
+   "tension_N": [
+    972.1,
+    9.1,
+    9.0,
+    949.4
+   ],
+   "tpu_vm_p999_MPa": 112.5,
+   "foot_moves_mm": [
+    -0.09,
+    28.77,
+    -3.66
+   ]
+  },
+  "carrier": {
+   "hot_spots": [
+    {
+     "at": [
+      63.5,
+      27.5,
+      3.1
+     ],
+     "MPa": 164.3,
+     "mm3_over_half": 191.67,
+     "mm3_over_strength": 25.58
+    },
+    {
+     "at": [
+      -24.5,
+      41.6,
+      5.1
+     ],
+     "MPa": 144.9,
+     "mm3_over_half": 157.78,
+     "mm3_over_strength": 45.46
+    },
+    {
+     "at": [
+      -24.9,
+      65.9,
+      4.3
+     ],
+     "MPa": 140.8,
+     "mm3_over_half": 207.61,
+     "mm3_over_strength": 72.1
+    },
+    {
+     "at": [
+      62.2,
+      -32.8,
+      3.1
+     ],
+     "MPa": 105.5,
+     "mm3_over_half": 218.29,
+     "mm3_over_strength": 124.47
+    },
+    {
+     "at": [
+      114.3,
+      43.3,
+      6.3
+     ],
+     "MPa": 103.2,
+     "mm3_over_half": 194.31,
+     "mm3_over_strength": 86.64
+    }
+   ],
+   "layer_MPa": 164.3,
+   "layer_at": [
+    63.5,
+    27.5,
+    3.1
+   ],
+   "layer_p999_MPa": 56.2,
+   "vm_MPa": 343.7,
+   "vm_at": [
+    72.1,
+    42.9,
+    0.2
+   ],
+   "moves_mm": 21.71,
+   "clamp_screw_pull_N": [
+    90.1,
+    221.8,
+    448.9,
+    300.2,
+    333.3,
+    336.4,
+    653.3,
+    1058.7
+   ],
+   "layer_at_inserts_MPa": {
+    "wall": [
+     65.0,
+     58.0,
+     52.5,
+     61.1
+    ],
+    "plate": [
+     40.5,
+     13.0,
+     22.8,
+     44.2
+    ],
+    "strap": [
+     15.5,
+     15.1
+    ]
+   }
+  }
+ },
+ "sideways -y": {
+  "left": {
+   "tension_N": [
+    3.8,
+    1016.4,
+    3.7,
+    1018.9
+   ],
+   "tpu_vm_p999_MPa": 176.1,
+   "foot_moves_mm": [
+    -0.02,
+    -14.8,
+    -2.3
+   ]
+  },
+  "right": {
+   "tension_N": [
+    1312.6,
+    117.5,
+    5.3,
+    1380.0
+   ],
+   "tpu_vm_p999_MPa": 157.2,
+   "foot_moves_mm": [
+    -0.11,
+    -41.26,
+    -5.27
+   ]
+  },
+  "carrier": {
+   "hot_spots": [
+    {
+     "at": [
+      62.1,
+      -35.4,
+      3.5
+     ],
+     "MPa": 204.7,
+     "mm3_over_half": 594.34,
+     "mm3_over_strength": 550.37
+    },
+    {
+     "at": [
+      46.9,
+      -35.7,
+      3.6
+     ],
+     "MPa": 200.8,
+     "mm3_over_half": 568.53,
+     "mm3_over_strength": 520.53
+    },
+    {
+     "at": [
+      70.7,
+      -36.1,
+      4.5
+     ],
+     "MPa": 156.8,
+     "mm3_over_half": 521.58,
+     "mm3_over_strength": 386.17
+    },
+    {
+     "at": [
+      -24.5,
+      -65.1,
+      4.6
+     ],
+     "MPa": 103.2,
+     "mm3_over_half": 82.63,
+     "mm3_over_strength": 16.3
+    },
+    {
+     "at": [
+      -24.5,
+      -41.6,
+      5.1
+     ],
+     "MPa": 88.8,
+     "mm3_over_half": 100.1,
+     "mm3_over_strength": 21.67
+    }
+   ],
+   "layer_MPa": 204.7,
+   "layer_at": [
+    62.1,
+    -35.4,
+    3.5
+   ],
+   "layer_p999_MPa": 61.6,
+   "vm_MPa": 202.2,
+   "vm_at": [
+    73.6,
+    44.3,
+    0.2
+   ],
+   "moves_mm": 17.74,
+   "clamp_screw_pull_N": [
+    246.8,
+    173.9,
+    44.9,
+    62.9,
+    1364.8,
+    1538.3,
+    604.2,
+    302.5
+   ],
+   "layer_at_inserts_MPa": {
+    "wall": [
+     35.3,
+     43.3,
+     34.8,
+     42.6
+    ],
+    "plate": [
+     43.6,
+     4.6,
+     2.1,
+     49.8
+    ],
+    "strap": [
+     15.5,
+     15.1
+    ]
+   }
+  }
+ },
+ "fore-aft": {
+  "left": {
+   "tension_N": [
+    7.2,
+    68.3,
+    2.1,
+    100.6
+   ],
+   "tpu_vm_p999_MPa": 77.5,
+   "foot_moves_mm": [
+    4.11,
+    -0.88,
+    -2.06
+   ]
+  },
+  "right": {
+   "tension_N": [
+    5.0,
+    2.6,
+    8.7,
+    158.7
+   ],
+   "tpu_vm_p999_MPa": 108.2,
+   "foot_moves_mm": [
+    5.95,
+    -2.99,
+    -4.89
+   ]
+  },
+  "carrier": {
+   "hot_spots": [
+    {
+     "at": [
+      51.5,
+      27.5,
+      3.1
+     ],
+     "MPa": 95.0,
+     "mm3_over_half": 37.7,
+     "mm3_over_strength": 9.33
+    },
+    {
+     "at": [
+      60.6,
+      27.4,
+      3.2
+     ],
+     "MPa": 87.8,
+     "mm3_over_half": 84.07,
+     "mm3_over_strength": 9.06
+    },
+    {
+     "at": [
+      90.4,
+      32.4,
+      5.3
+     ],
+     "MPa": 61.9,
+     "mm3_over_half": 450.42,
+     "mm3_over_strength": 146.14
+    },
+    {
+     "at": [
+      102.2,
+      33.5,
+      5.4
+     ],
+     "MPa": 43.6,
+     "mm3_over_half": 245.77,
+     "mm3_over_strength": 76.02
+    },
+    {
+     "at": [
+      -8.1,
+      -36.6,
+      6.5
+     ],
+     "MPa": 42.8,
+     "mm3_over_half": 66.55,
+     "mm3_over_strength": 23.57
+    }
+   ],
+   "layer_MPa": 95.0,
+   "layer_at": [
+    51.5,
+    27.5,
+    3.1
+   ],
+   "layer_p999_MPa": 25.1,
+   "vm_MPa": 115.3,
+   "vm_at": [
+    61.0,
+    32.6,
+    9.3
+   ],
+   "moves_mm": 3.05,
+   "clamp_screw_pull_N": [
+    36.9,
+    263.2,
+    11.0,
+    144.8,
+    264.7,
+    143.5,
+    688.5,
+    573.9
+   ],
+   "layer_at_inserts_MPa": {
+    "wall": [
+     5.8,
+     4.3,
+     4.4,
+     9.0
+    ],
+    "plate": [
+     1.4,
+     1.4,
+     1.4,
+     11.9
+    ],
+    "strap": [
+     15.5,
+     15.1
+    ]
+   }
+  }
+ }
+}

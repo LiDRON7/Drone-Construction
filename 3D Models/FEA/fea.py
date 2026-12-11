@@ -1,6 +1,6 @@
 # Linear static FEA of the printed parts, from the STEP files the Fusion scripts export.
 # Needs: pip install gmsh scikit-fem pyamg matplotlib   (Python 3.10+)
-# Run:   python3 fea.py guard      |   python3 fea.py carrier      (writes <part>-results.json and <part>-<case>.png here)
+# Run:   python3 fea.py guard      |   python3 fea.py carrier   |   python3 fea.py ifb_plate   |   python3 fea.py leg_mount      (writes <part>-results.json and <part>-<case>.png here)
 #
 # Solid, isotropic, quadratic tetrahedra. Printed parts are weaker across layers and are not solid inside (walls +
 # infill), so stresses are compared with conservative strengths and a safety factor of 2 is the bar.
@@ -24,11 +24,12 @@ GUARD_CASES = lambda auw, between: {'hand push 1 kg': (0.0, 'radial', 1.0 * G), 
                'lifted by the ring 1 kg': (0.0, 'up', 1.0 * G)}
 # --- the parts. Numbers must match the Fusion scripts named here.
 PARTS = {
+    # guards: these glue Huntsman's halves into one piece and hide where they really bend; use guard_split.py for them
     'guard': dict(   # huntsman_propeller_guard.py: motor axis at 0, x outward, z = 0 the motor plate top
         step=os.path.join(HUNT, 'Propeller Guard', 'propeller-guard.step'), keep='all', h=(0.7, 3.0),
         E=1500.0, nu=0.38, rho=1.27e-6, strength=30.0, material='PETG (XY, conservative)',
         held=lambda x: (np.hypot(x[0], x[1]) <= 19.0) & (x[2] <= 3.1),   # under the motor base (hub 3 mm)
-        r_in=173.1, ring_t=1.3, band=(30.8, 40.8), tip_gap=8.0, auw=4.3, between=47.5),
+        r_in=189.1, ring_t=1.7, band=(30.8, 40.8), tip_gap=24.0, auw=4.3, between=45.0),
     # the old arm-clamp guard, for comparison: python3 fea.py guard_old <its propeller-guard.step from git history>.
     # Held rigidly at its pad on the arm clamp (kinder than the real clamp, which can turn on the tube).
     'guard_old': dict(
@@ -46,7 +47,28 @@ PARTS = {
         E=4000.0, nu=0.35, rho=1.2e-6, strength=25.0, material='PAHT-CF (across layers, conservative)',
         clamps=[(x, s * 30.0) for x in (-40.0, 56.0) for s in (-1, 1)], clamp_box=(20.0, 22.0),
         wall=dict(y=-35.85, x=(41.65 - 50.5, 41.65 + 50.5), lidar_kg=0.590, offset=35.85),
-        straps=dict(x=(-68.5, -20.5), y=53.0, w=22.0, battery_kg=0.658), g_land=8.0),
+        # battery straps thread through a tunnel in a pad under each battery end (x -68.5..-24), out at its front and back
+        straps=dict(axis=0, mouths=((-24.0, -1), (-68.5, 1)), span=(42.0, 64.0), roof=(6.2, 10.2),
+                    contact=dict(z=10.2, box=((-68.5, -24.0), (39.0, 66.5))), battery_kg=0.658),
+        g_land=8.0, cinch_N=20.0, pull_N=50.0),
+    # the interface-box plate (huntsman_payload.py, same STEP and print coords as the carrier): held only by the 2 rear
+    # rod clamps; the box (80 g EST) hangs under it on 2 M2.5 bolts through its ears, nut and washer on the rod side
+    'ifb_plate': dict(
+        step=os.path.join(HUNT, 'Payload Carrier', 'payload-carrier.step'), keep='min_x', h=(1.0, 4.0),
+        E=4000.0, nu=0.35, rho=1.2e-6, strength=25.0, material='PAHT-CF (across layers, conservative)',
+        clamps=[(-112.0, s * 30.0) for s in (-1, 1)], clamp_box=(20.0, 22.0),
+        ears=[(-138.8, s * 47.1) for s in (-1, 1)], washer=(1.45, 3.0), box_kg=0.080, g_land=8.0),
+    # Widow's landing-leg mount (landing_leg.py), print coords: face against the battery plate on z = 0, +z = down in
+    # flight. Held only round its 8 screws. The battery sits on 2 pads (one at each tray end) and hangs in 2 straps
+    # threaded through a tunnel in each pad; each strap leg pulls the pad roof's end inward and down (flight) where it
+    # comes out at the battery's side, and the battery is squeezed back onto the pad.
+    'leg_mount': dict(
+        step=os.path.join(HERE, '..', 'Widow', 'Printed Parts', 'Landing Leg', 'landing-leg-mount.step'), keep='all', h=(0.6, 3.0),
+        E=2500.0, nu=0.35, rho=1.3e-6, strength=15.0, material='PETG-CF (PAHT-CF/PETG-CF, across layers, conservative)',
+        holes=[(sx * 13.65, sy * 37.73 + k * 12.605) for sx in (-1, 1) for sy in (-1, 1) for k in (-1, 1)], hold_r=5.0,
+        straps=dict(axis=1, mouths=((22.005, -1), (-22.005, 1)), span=(17.5, 39.5), roof=(8.2, 12.2),
+                    contact=dict(z=12.2, box=((14.5, 42.5), (0.0, 21.6))), battery_kg=0.362),
+        g_land=8.0, cinch_N=20.0, pull_N=50.0),   # EST: velcro pulled snug by hand; pulled as hard as a hand can
 }
 
 
@@ -55,8 +77,8 @@ def mesh_step(step, keep, h):
     gmsh.option.setString('Geometry.OCCTargetUnit', 'MM')
     vols = gmsh.model.occ.importShapes(step); gmsh.model.occ.synchronize()
     vols = [v for v in vols if v[0] == 3]
-    if keep == 'max_x':
-        vols = [max(vols, key=lambda v: gmsh.model.getBoundingBox(*v)[3])]
+    if keep in ('max_x', 'min_x'):
+        vols = [max(vols, key=lambda v: gmsh.model.getBoundingBox(*v)[3])] if keep == 'max_x' else [min(vols, key=lambda v: gmsh.model.getBoundingBox(*v)[0])]
         gmsh.model.occ.remove([v for v in gmsh.model.getEntities(3) if v not in vols], recursive=True)
     elif len(vols) > 1:   # bolted halves: treat as bonded
         gmsh.model.occ.fuse(vols[:1], vols[1:])
@@ -82,6 +104,13 @@ def von_mises(basis, u, E, nu):
     vm = np.sqrt(0.5 * ((s[0, 0] - s[1, 1])**2 + (s[1, 1] - s[2, 2])**2 + (s[2, 2] - s[0, 0])**2)
                  + 3 * (s[0, 1]**2 + s[1, 2]**2 + s[0, 2]**2))
     return vm.max(axis=1)                                # per element
+
+
+def layer_stress(basis, u, E, nu):
+    # normal stress along z (every part is meshed in print coords, so z is the build direction): what pulls layers apart
+    lam, mu = lame_parameters(E, nu)
+    g = basis.interpolate(u).grad
+    return (2 * mu * g[2, 2] + lam * (g[0, 0] + g[1, 1] + g[2, 2])).max(axis=1)
 
 
 def solve(m, fixed_nodes, loads, P, body=None):
@@ -141,7 +170,11 @@ def report(name, case, m, ib, u, vm, P, fixed_xyz, extra):
     far = cKDTree(fixed_xyz.T).query(m.p[:, m.t].mean(axis=1).T)[0] > 3.0
     U = u[ib.nodal_dofs[:, :m.p.shape[1]]]
     r = {'max_vm_MPa': round(float(vm.max()), 2), 'max_vm_3mm_from_supports_MPa': round(float(vm[far].max()), 2),
-         'sf_vs_strength': round(P['strength'] / float(vm[far].max()), 2), 'max_disp_mm': round(float(np.linalg.norm(U, axis=0).max()), 2)}
+         'sf_vs_strength': round(P['strength'] / float(vm[far].max()), 2), 'max_disp_mm': round(float(np.linalg.norm(U, axis=0).max()), 2),
+         'peak_at_mm': [round(float(v), 1) for v in m.p[:, m.t[:, np.nonzero(far)[0][vm[far].argmax()]]].mean(axis=1)]}
+    szz = layer_stress(ib, u, P['E'], P['nu'])[far]
+    r.update({'max_across_layers_MPa': round(float(szz.max()), 2), 'sf_across_layers': round(P['strength'] / max(float(szz.max()), 1e-6), 2),
+              'across_layers_peak_at_mm': [round(float(v), 1) for v in m.p[:, m.t[:, np.nonzero(far)[0][szz.argmax()]]].mean(axis=1)]})
     r.update(extra(U))
     slug = '-'.join(case.split(' ')[:2])
     picture(m, ib, u, vm, f'{name}: {case}', os.path.join(HERE, f'{name}-{slug}.png'), scale=max(1.0, 10.0 / max(r['max_disp_mm'], 1e-6)))
@@ -173,13 +206,41 @@ def run_guard(P):
     return res
 
 
+def strap_loads(s, T, F_away):
+    """2 straps through tunnels: each leg (tension T) pulls the tunnel roof's end inward and away from the plate where it
+    comes out; the battery presses on the contact patches with what the 4 legs pull minus F_away (its inertia)."""
+    a, o = s['axis'], 1 - s['axis']; (lo, hi), (z0, z1) = s['span'], s['roof']
+    A_m = 2 * (hi - lo) * (z1 - z0)                   # one mouth position covers both straps (mirrored across)
+    loads = []
+    for pos, inward in s['mouths']:
+        sel = lambda x, pos=pos: (abs(x[a] - pos) < 0.05) & (abs(x[o]) >= lo - 1e-3) & (abs(x[o]) <= hi + 1e-3) & (x[2] >= z0 - 1e-3) & (x[2] <= z1 + 1e-3)
+        def trac(x, inward=inward):
+            t = np.zeros((3,) + x[0].shape); t[a] = inward * 2 * T / A_m; t[2] = 2 * T / A_m
+            return t
+        loads.append((sel, trac))
+    c = s['contact']; (xa, xb), (ya, yb) = c['box']
+    sel_c = lambda x: (abs(x[2] - c['z']) < 0.05) & (x[0] >= xa) & (x[0] <= xb) & (abs(x[1]) >= ya) & (abs(x[1]) <= yb) if a == 0 else \
+                      (abs(x[2] - c['z']) < 0.05) & (abs(x[0]) >= xa) & (abs(x[0]) <= xb) & (abs(x[1]) <= yb)
+    A_c = 2 * (xb - xa) * (yb - ya)
+    press = max(4 * T - F_away, 0.0) / A_c
+    loads.append((sel_c, lambda x: np.array([0 * x[0], 0 * x[0], -press + 0 * x[0]])))
+    return loads
+
+
+def strap_cases(P):
+    Fb = P['straps']['battery_kg'] * G * P['g_land']
+    return {'velcro cinched': (P['cinch_N'], 0.0, False),
+            f"hard landing {P['g_land']:g} g": (P['cinch_N'] + Fb / 4, Fb, True),
+            'hard pull': (P['pull_N'], 0.0, False)}
+
+
 def run_carrier(P):
     m = mesh_step(P['step'], P['keep'], P['h'])
     res = {'material': P['material'], 'E_MPa': P['E'], 'nodes': m.p.shape[1], 'tets': m.t.shape[1]}
     L, W = P['clamp_box']
     clamp = lambda x: (x[2] <= 0.05) & np.any([(abs(x[0] - cx) <= L / 2) & (abs(x[1] - cy) <= W / 2) for cx, cy in P['clamps']], axis=0)
     fixed_xyz = m.p[:, clamp(m.p)]
-    g = P['g_land']; w = P['wall']; s = P['straps']
+    g = P['g_land']; w = P['wall']
     # LiDAR on the wall face (plane y = wall y, facing +y): shear F along +z plus the couple from its centre of mass sitting
     # `offset` off the face, as a linear normal traction over the face (z about the face centroid)
     F = w['lidar_kg'] * G * g
@@ -188,16 +249,46 @@ def run_carrier(P):
     zs = fmid[2, wf]; zbar = zs.mean(); A = (w['x'][1] - w['x'][0]) * (zs.max() - zs.min()); Iz = A * zs.var()
     alpha = -w['offset'] * F / Iz
     lidar = (on_wall, lambda x: np.array([0 * x[0], alpha * (x[2] - zbar), F / A + 0 * x[0]]))
-    # battery hangs in 2 straps that run over the plate's top face between the slots in front of and behind it
-    Fb = s['battery_kg'] * G * g; Ab = 2 * (s['x'][1] - s['x'][0]) * s['w']
-    on_strap = lambda x: (x[2] <= 0.05) & (x[0] >= s['x'][0]) & (x[0] <= s['x'][1]) & (abs(abs(x[1]) - s['y']) <= s['w'] / 2)
-    batt = (on_strap, lambda x: np.array([0 * x[0], 0 * x[0], Fb / Ab + 0 * x[0]]))
-    case = f'hard landing {g:g} g'
-    ib, u = solve(m, clamp, [lidar, batt], P, body=(0.0, 0.0, P['rho'] * G * g))
+    for case, (T, Fb, landing) in strap_cases(P).items():
+        loads = strap_loads(P['straps'], T, Fb) + ([lidar] if landing else [])
+        ib, u = solve(m, clamp, loads, P, body=(0.0, 0.0, P['rho'] * G * g) if landing else None)
+        vm = von_mises(ib, u, P['E'], P['nu'])
+        extra = lambda U: {'strap_leg_N': round(T, 1), 'lidar_N': round(F, 1) if landing else 0, 'max_sag_mm': round(float(U[2].max()), 2)}
+        res[case] = report('carrier', case, m, ib, u, vm, P, fixed_xyz, extra)
+        print(case, res[case], flush=True)
+    return res
+
+
+def run_ifb_plate(P):
+    m = mesh_step(P['step'], P['keep'], P['h'])
+    res = {'material': P['material'], 'E_MPa': P['E'], 'nodes': m.p.shape[1], 'tets': m.t.shape[1], 'x_mm': [round(float(m.p[0].min()), 1), round(float(m.p[0].max()), 1)]}
+    L, W = P['clamp_box']
+    clamp = lambda x: (x[2] <= 0.05) & np.any([(abs(x[0] - cx) <= L / 2) & (abs(x[1] - cy) <= W / 2) for cx, cy in P['clamps']], axis=0)
+    fixed_xyz = m.p[:, clamp(m.p)]
+    r0, r1 = P['washer']; g = P['g_land']
+    F = P['box_kg'] * G * g / len(P['ears'])       # each bolt pulls its washer away from the rods (+z) on landing
+    washer = lambda x: (x[2] <= 0.05) & np.any([(np.hypot(x[0] - ex, x[1] - ey) >= r0) & (np.hypot(x[0] - ex, x[1] - ey) <= r1) for ex, ey in P['ears']], axis=0)
+    q = F / (math.pi * (r1**2 - r0**2))
+    ib, u = solve(m, clamp, [(washer, lambda x: np.array([0 * x[0], 0 * x[0], q + 0 * x[0]]))], P, body=(0.0, 0.0, P['rho'] * G * g))
     vm = von_mises(ib, u, P['E'], P['nu'])
-    extra = lambda U: {'lidar_N': round(F, 1), 'battery_N': round(Fb, 1), 'max_sag_mm': round(float(U[2].max()), 2)}
-    res[case] = report('carrier', case, m, ib, u, vm, P, fixed_xyz, extra)
+    case = f'hard landing {g:.0f} g'
+    res[case] = report(P['name'], case, m, ib, u, vm, P, fixed_xyz, lambda U: {'bolt_N_each': round(F, 2), 'max_sag_mm': round(float(U[2].max()), 3)})
     print(case, res[case], flush=True)
+    return res
+
+
+def run_leg_mount(P):
+    m = mesh_step(P['step'], P['keep'], P['h'])
+    lo, hi = m.p.min(axis=1), m.p.max(axis=1)
+    assert abs(lo[2]) < 0.01 and abs(lo[0] + 48) < 0.01 and abs(lo[1] + hi[1]) < 0.5, f'not in landing_leg.py print coords: {lo} {hi}'
+    res = {'material': P['material'], 'E_MPa': P['E'], 'nodes': m.p.shape[1], 'tets': m.t.shape[1]}
+    held = lambda x: (x[2] <= 0.05) & np.any([np.hypot(x[0] - hx, x[1] - hy) <= P['hold_r'] for hx, hy in P['holes']], axis=0)
+    fixed_xyz = m.p[:, held(m.p)]
+    for case, (T, Fb, _) in strap_cases(P).items():
+        ib, u = solve(m, held, strap_loads(P['straps'], T, Fb), P)
+        vm = von_mises(ib, u, P['E'], P['nu'])
+        res[case] = report(P['name'], case, m, ib, u, vm, P, fixed_xyz, lambda U: {'strap_leg_N': round(T, 1)})
+        print(case, res[case], flush=True)
     return res
 
 
@@ -206,5 +297,5 @@ if __name__ == '__main__':
     P = dict(PARTS[name], name=name)
     if len(sys.argv) > 2:
         P['step'] = sys.argv[2]
-    res = (run_carrier if name == 'carrier' else run_guard)(P)
+    res = {'carrier': run_carrier, 'ifb_plate': run_ifb_plate, 'leg_mount': run_leg_mount}.get(name, run_guard)(P)
     json.dump(res, open(os.path.join(HERE, f'{name}-results.json'), 'w'), indent=1)

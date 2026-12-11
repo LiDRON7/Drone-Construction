@@ -16,6 +16,8 @@ PROP_STL = os.path.join(HERE, '..', 'Widow', 'Reference Parts', 'propulsion-prop
 PROP_HUB = (27.72, 5.01, 101.61)   # hub centre in the blade file, mm (spin axis = file y)
 PROP_HUB_G = 1.0                   # share of the prop weight on the hub body
 GUARD_STEP = os.path.join(HERE, '..', 'Widow', 'Printed Parts', 'Propeller Guard', 'propeller-guard.step')
+# detailed bought parts (built in Fusion from datasheets and photos): sources in Reference Parts, origin = case underside centre
+DETAIL = lambda n: os.path.join(HERE, '..', 'Widow', 'Reference Parts', n + '.step')
 BATT_X = -13.0  # battery fore/aft position; the balance trim
 
 R_MOTOR   = 216.0   # motor centre radius (user-measured neighbour spacing; hexagon side = radius)
@@ -23,7 +25,7 @@ TOP_D     = 150.0   # carbon top plate, scaled from photo 4 (EST +-15 mm): tip-t
 STAR_R_TIP, STAR_R_IN, STAR_LOBE_W = 91.0, 45.0, 32.0   # six-lobed star, a lobe over each arm; arm screws 83 out (EST from photos)
 PLATE_T   = 2.0
 GAP       = 39.11 - 9.12   # arm height at the root: plate-to-plate 39.11 measured with the 9.12 spacers in
-SPACER    = 9.12    # measured spacers between the arms and the top plate; set 0 if they come out
+SPACER    = 0.0     # the 9.12 brass spacers came out (user, 2026-12-03): top plate straight on the arms
 BP_GAP    = 12.0    # measured: battery plate this far under the bottom plate
 BP_W, BP_L, BP_SIDE = 120.09, 105.38, 30.6   # battery plate hexagon: across the flats (y), tip to tip (x), flat side
 # (BP_SIDE from the 90.73 tip-to-far-corner measurement)
@@ -58,7 +60,11 @@ def star_points():
 add('frame bottom plate', 'poly', (star_points(), PLATE_T), (0, 0, PLATE_T/2), 45)            # same star as the top plate (user)
 bp_pts = [(BP_L/2, 0), (BP_SIDE/2, -BP_W/2), (-BP_SIDE/2, -BP_W/2), (-BP_L/2, 0), (-BP_SIDE/2, BP_W/2), (BP_SIDE/2, BP_W/2)]
 add('frame battery plate', 'poly', (bp_pts, PLATE_T), (0, 0, BP_Z + PLATE_T/2), 15)            # EST 15 g (taken off the bottom plate's EST)
-add('frame top plate', 'poly', (star_points(), PLATE_T), (0, 0, TOP_Z + PLATE_T/2), 60)
+SQ_X, SQ_Y = 33.0, 3.8                # EST: centre of the top plate's 17 mm hole square = the GPS stand's axis (was -13.2, -30.5)
+# top plate holes: the GPS stand's 4 x M3 square and the 30 x 28 centre cutout, both square to the drone (user drawing, 2026-12-05)
+TOP_HOLES = [(SQ_X + sx*8.5, SQ_Y + sy*8.5, 3.2) for sx in (-1, 1) for sy in (-1, 1)]
+TOP_CUT = (1.23 - 15, 1.87 - 14, 1.23 + 15, 1.87 + 14)   # x0, y0, x1, y1; long side fore-aft
+add('frame top plate', 'poly', (star_points(), PLATE_T, TOP_HOLES, [TOP_CUT]), (0, 0, TOP_Z + PLATE_T/2), 60)
 for i in range(6):
     a = ARM0 + 60.0 * i               # hexa X: arms at 30, 90, ... deg; none straight ahead
     t = math.radians(a); cx, cy = math.cos(t), math.sin(t)
@@ -69,7 +75,7 @@ for i in range(6):
     add(f'propulsion propeller 8x4.5 #{i+1}', 'prop', (19.6, 7.0), (R_MOTOR*cx, R_MOTOR*cy, mz + 20 + 3.5), 8, rz=a)  # real blade mesh + 8 g hub body (EST weight)
     add(f'propulsion ESC F35A #{i+1}', 'box', (30, 16, 5), (140*cx, 140*cy, arm_floor_z(140) + 2.5 + 1.5), 7.5, rz=a)  # +1.5: flat ESC on a sloped floor  # runs inside the arm
     if WITH_GUARDS:
-        add(f'printed propeller guard #{i+1}', 'step', (GUARD_STEP,), (R_MOTOR*cx, R_MOTOR*cy, ARM_TOP), 33.7, rz=a)   # the real printed guard, hub on the arm pad
+        add(f'printed propeller guard #{i+1}', 'step', (GUARD_STEP,), (R_MOTOR*cx, R_MOTOR*cy, ARM_TOP), 38.0, rz=a)   # the real printed guard, hub on the arm pad
 # landing gear: one printed mount takes all 8 screws under the battery plate, holds both legs (leaning out LEAN deg)
 # and the battery tray between them (Printed Parts/Landing Leg, landing_leg.py). The mount is drawn sockets-up, so rx=180
 # hangs it under the plate; the foot is a straight T drawn with its skid along x at its origin, turned on the skid to
@@ -78,7 +84,7 @@ LEG_DIR = os.path.join(HERE, '..', 'Widow', 'Printed Parts', 'Landing Leg')
 LEG_Y, FL_T, LEAN, TUBE_L = 37.73, 6.0, 20.0, 184.0   # must match leg_y_mm, FL_T, LEAN, tube_l_mm in landing_leg.py
 FOOT_FLOOR = 13.9                                     # foot_floor_mm in landing_leg.py: socket floor from the skid axis
 sa, ca = math.sin(math.radians(LEAN)), math.cos(math.radians(LEAN))
-add('printed landing leg mount', 'step', (os.path.join(LEG_DIR, 'landing-leg-mount.step'),), (0, 0, BP_Z), 79.2, rx=180)   # as sliced
+add('printed landing leg mount', 'step', (os.path.join(LEG_DIR, 'landing-leg-mount.step'),), (0, 0, BP_Z), 88.3, rx=180)   # as sliced
 for sy in (1, -1):
     side = "left" if sy > 0 else "right"
     top = (0, sy*LEG_Y, BP_Z - FL_T)                          # where the tube's top end sits in its socket
@@ -92,18 +98,26 @@ for sy in (1, -1):
 # plate (velcro, Pixhawk on its foam). Kept apart for the compass and GPS: the power board's motor current stays
 # under the bottom plate, the SiK sits on the far lobe from the GPS stand with its antenna out along arm 3.
 FC_Z = TOP_Z + PLATE_T                # top of the top plate: the parts sit here
-SQ_X, SQ_Y = -13.2, -30.5             # EST: centre of the top plate's 17 mm hole square = the GPS stand's axis
-add('flight controller foam mount', 'box', (75, 46, 6), (0, 14, FC_Z + 3), 8)
-add('flight controller Pixhawk 6X Mini baseboard', 'box', (72.8, 43.4, 14.2), (0, 14, FC_Z + 6 + 7.1), 31.5)   # 54.49 g measured with the FMU
-add('flight controller Pixhawk 6X Mini FMU', 'box', (38.8, 31.8, 16.8), (0, 14, FC_Z + 6 + 14.2 + 8.4), 23)
-# bought metal GPS stand (photo IMG_8897): a cone base screwed to the top plate, a thin rod, the module on top
-GPS_Z = FC_Z + 170.0                  # measured: module's underside 170 mm above the plate
-add('gps metal stand base', 'cyl', (22, 25), (SQ_X, SQ_Y, FC_Z + 12.5), 15)                       # EST size and weight
-add('gps metal stand rod', 'cyl', (5, GPS_Z - FC_Z - 25), (SQ_X, SQ_Y, (FC_Z + 25 + GPS_Z)/2), 15)   # EST diameter and weight
-add('gps H-RTK F9P Helical module', 'box', (53.86, 35.3, 12.9), (SQ_X, SQ_Y, GPS_Z + 6.45), 38.25)
-add('gps H-RTK F9P Helical antenna', 'cyl', (27.5, 59), (SQ_X, SQ_Y, GPS_Z + 12.9 + 29.5), 19)      # 57.25 g total measured, split EST
-add('radio telemetry SiK V3 915MHz', 'box', (28, 53, 10.7), (0, 66, FC_Z + 5.35), 15)             # left lobe, over arm 3, ~100 mm from the GPS; EST weight
-add('radio RC receiver RadioLink R9DS', 'box', (43, 24, 15), (46, -28, FC_Z + 7.5), 12.53)   # front right lobe; measured with its lead
+# the top plate is turned 120 deg with everything on it (user, 2026-12-03): GPS stand now in the arm 1-2 gap, over the camera
+PX_YAW = 135.0                        # Pixhawk turned 135 (nearest PX4 step to the plate's 120 that clears the stand): SENS_BOARD_ROT 3
+for k, (fx, fy) in enumerate([(sx*28, sy*15) for sx in (-1, 1) for sy in (-1, 1)]):   # 4 foam pads 16 x 12 under the board's corners (cad/drawings/widow_parts.py)
+    c_, s_ = math.cos(math.radians(PX_YAW)), math.sin(math.radians(PX_YAW))
+    add(f'flight controller foam mount #{k+1}', 'box', (16, 12, 6), (-4 + fx*c_ - fy*s_, -2 + fx*s_ + fy*c_, FC_Z + 3), 2, rz=PX_YAW)
+add('flight controller Pixhawk 6X Mini baseboard', 'box', (72.8, 43.4, 14.2), (-4, -2, FC_Z + 6 + 7.1), 31.5, rz=PX_YAW)   # 54.49 g measured with the FMU
+add('flight controller Pixhawk 6X Mini FMU', 'box', (38.8, 31.8, 16.8), (-4, -2, FC_Z + 6 + 14.2 + 8.4), 23, rz=PX_YAW)
+# printed canopy over the top plate (cad/canopy/canopy.py): 3 feet bolt to top-plate screw holes (arms 1, 3, 5),
+# the GPS stand's 8 mm tube goes up through the roof
+CANOPY = os.path.join(HERE, '..', 'Widow', 'Printed Parts', 'Canopy')
+add('printed canopy', 'step', (os.path.join(CANOPY, 'canopy.step'),), (0, 0, FC_Z), 70.0)            # ASA EST (PLA test sliced 87 g with plugs); 71.5 cm3
+# bought metal GPS stand (photo IMG_8897) on the top plate's 17 mm hole square: cone base, 8 mm tube, the module on top
+GPS_B = FC_Z                          # the stand's base sits on the plate, under the canopy
+GPS_Z = GPS_B + 108.0                 # measured (user, 2026-12-03): stand top 108 mm above the plate; can't go higher
+add('gps metal stand foot', 'cyl', (24, 3), (SQ_X, SQ_Y, GPS_B + 1.5), 5)                        # 4 spokes to the 17 mm square, as a disc; EST weight
+add('gps metal stand base', 'cyl', (11, 22), (SQ_X, SQ_Y, GPS_B + 3 + 11), 10)                     # the cone (cad/drawings/widow_parts.py _stand); EST weight
+add('gps metal stand rod', 'cyl', (8, GPS_Z - GPS_B - 25), (SQ_X, SQ_Y, (GPS_B + 25 + GPS_Z)/2), 15)   # 8 mm tube (user); EST weight
+add('gps H-RTK F9P Helical', 'detail', (DETAIL('gps-h-rtk-f9p-helical'),), (SQ_X, SQ_Y, GPS_Z), 57.25)   # module + antenna, measured
+add('radio telemetry SiK V3 915MHz', 'detail', (DETAIL('radio-telemetry-sik-v3-915mhz'),), (-60.1, -20.9, FC_Z + 1.5), 15, rz=120)   # arm 5 lobe, antenna up, far from the GPS; EST weight
+add('radio RC receiver RadioLink R9DS', 'detail', (DETAIL('radio-rc-receiver-radiolink-r9ds'),), (1.2, 53.8, FC_Z), 12.53, rz=120)   # arm 3 lobe; measured with its lead
 add('power distribution board', 'box', (45, 35, 6), (0, 0, -3), 15)       # under the bottom plate, next to the battery lead, away from the compass; EST size and weight
 # between the plates: Pi on 3 mm standoffs on the bottom plate, step-down beside it, wiring above
 add('computer Raspberry Pi 5 with cooler', 'box', (85, 56, 20), (0, 0, PLATE_T + 3 + 10), 99.92)    # measured in its case with the active cooler; size EST
@@ -118,7 +132,7 @@ ct, st = math.cos(math.radians(TILT)), math.sin(math.radians(TILT))
 cam_at = lambda k: (CAM_C[0] + k*ct, 0, BP_Z - CAM_C[1] - k*st)   # k mm forward along the camera axis from the pocket centre
 add('camera Luxonis OAK-D Pro', 'box', (14.28, 96.96, 29.45), cam_at((23.55 - 14.28)/2 - 0.2), 77.69, ry=TILT)        # body; 89.69 g measured in all
 add('camera Luxonis OAK-D Pro heatsink', 'box', (8.87, 79, 25), cam_at((23.55 - 8.87)/2 - 0.2 - 14.28), 12, ry=TILT)   # fins stop ~9 mm from each end (photo); split EST
-add('power battery 3S 5500mAh LiPo', 'box', (135.4, 43.2, 31.1), (BATT_X, 0, BP_Z - FL_T - 31.1/2), 361.98)    # measured; x is the balance trim
+add('power battery 3S 5500mAh LiPo', 'detail', (DETAIL('power-battery-3s-5500mah-lipo'),), (BATT_X, 0, BP_Z - FL_T - 6.2 - 31.11 - 0.5), 361.98)   # -0.5: the label and pillow pads stand proud of the wrap    # measured; x is the balance trim; sits on the 6.2 mm strap pads
 # self-check: rays over the camera's view (OAK-D Pro stereo 80 x 55 deg, spec sheet). No prop or arm may show;
 # the guard rings may nick the top corners (GUARD_MAX % of the view): fixed, close pixels the software masks.
 HFOV, VFOV, GUARD_MAX = 80.0, 55.0, 3.0
@@ -190,9 +204,13 @@ def build_body(comp, shape, dims):
         d, h = dims
         sk.sketchCurves.sketchCircles.addByCenterRadius(P(0, 0), cm(d/2))
     elif shape == 'poly':  # closed polygon in x-y, extruded h
-        pts, h = dims
+        pts, h, holes, rects = (tuple(dims) + ((), ()))[:4]
         for i in range(len(pts)):
             sk.sketchCurves.sketchLines.addByTwoPoints(P(*pts[i]), P(*pts[(i + 1) % len(pts)]))
+        for x, y, d in holes:
+            sk.sketchCurves.sketchCircles.addByCenterRadius(P(x, y), cm(d/2))
+        for x0, y0, x1, y1 in rects:
+            sk.sketchCurves.sketchLines.addTwoPointRectangle(P(x0, y0), P(x1, y1))
     elif shape == 'arm':  # local x -L/2 (root) .. L/2 (tip); z 0..H top flat, underside tapers up to H-h_tip at the tip
         L, W, H, ht = dims; h = H
         skx = comp.sketches.add(comp.xZConstructionPlane)
@@ -232,17 +250,18 @@ def build_body(comp, shape, dims):
         child = comp.occurrences.addNewComponent(M); child.component.name = 'blades (mesh)'
         child.component.meshBodies.add(PROP_STL, adsk.fusion.MeshUnits.MillimeterMeshUnit)
         return body, h, child.component
-    elif shape == 'step':  # a real part imported from its STEP (guards, landing leg parts); used in its own coordinates
+    elif shape in ('step', 'detail'):  # a real part imported from its STEP (guards, landing leg parts); used in its own coordinates
         im = app.importManager
         im.importToTarget(im.createSTEPImportOptions(dims[0]), comp)
         target = root.allOccurrencesByComponent(comp).item(0)
-        for ch in list(comp.occurrences):  # STEP import lands in a child occurrence; pull the body up
+        for ch in list(comp.allOccurrences):  # STEP import lands in child occurrences (nested for a multi-solid file); pull the bodies up
             for b in list(ch.bRepBodies):
                 b.moveToComponent(target)
+        for ch in list(comp.occurrences):
             ch.deleteMe()
-        assert comp.bRepBodies.count == 1, f'{dims[0]} import gave {comp.bRepBodies.count} bodies'
+        assert comp.bRepBodies.count == 1 or shape == 'detail', f'{dims[0]} import gave {comp.bRepBodies.count} bodies'
         return comp.bRepBodies.item(0), 0.0, None
-    prof = sk.profiles.item(0)
+    prof = max(sk.profiles, key=lambda q: q.areaProperties().area)   # the plate, not its holes
     inp = comp.features.extrudeFeatures.createInput(prof, adsk.fusion.FeatureOperations.NewBodyFeatureOperation)
     inp.setDistanceExtent(False, adsk.core.ValueInput.createByReal(cm(h)))
     return comp.features.extrudeFeatures.add(inp).bodies.item(0), h, None
@@ -255,8 +274,9 @@ for name, shape, dims, c, m, rz, ry, rx in PARTS:
     # density so the body weighs exactly m grams (volume cm^3 -> kg/m^3)
     mat = des.materials.addByCopy(base_mat, f'mat {name}')
     m_body = PROP_HUB_G if mesh_comp else m   # a prop's weight is split: hub body + blade mesh
-    mat.materialProperties.itemById('structural_Density').value = (m_body / body.volume) * 1000.0
-    body.material = mat
+    bodies_ = list(comp.bRepBodies) if shape == 'detail' else [body]   # a detailed part spreads its weight over all its bodies
+    mat.materialProperties.itemById('structural_Density').value = (m_body / sum(b.volume for b in bodies_)) * 1000.0
+    for b in bodies_: b.material = mat
     if mesh_comp:  # Fusion weighs meshes with the component material, so give the blades the rest
         mm = des.materials.addByCopy(base_mat, f'mat {name} blades')
         mm.materialProperties.itemById('structural_Density').value = ((m - PROP_HUB_G) / mesh_comp.physicalProperties.volume) * 1000.0
@@ -274,7 +294,7 @@ for name, shape, dims, c, m, rz, ry, rx in PARTS:
     T = adsk.core.Matrix3D.create(); T.translation = adsk.core.Vector3D.create(cm(c[0]), cm(c[1]), cm(c[2]))
     M.transformBy(T)
     occ.transform = M
-    report.append((name, round((body.physicalProperties.mass + (mesh_comp.physicalProperties.mass if mesh_comp else 0)) * 1000, 1), m))
+    report.append((name, round((sum(b.physicalProperties.mass for b in bodies_) + (mesh_comp.physicalProperties.mass if mesh_comp else 0)) * 1000, 1), m))
 
 app.activeViewport.fit()
 
@@ -283,14 +303,17 @@ import os, re
 OUT = os.path.join(HERE, '..', 'Widow', 'Full Drone')
 PARTS_DIR = os.path.join(HERE, '..', 'Widow', 'Reference Parts')
 os.makedirs(PARTS_DIR, exist_ok=True)
+DETAILED = ('gps-h-rtk-f9p-helical', 'radio-telemetry-sik-v3-915mhz', 'radio-rc-receiver-radiolink-r9ds', 'power-battery-3s-5500mah-lipo',
+            'remote-id-holy-stone-hsrid01', 'power-board-yahboom-yb-mpp01')   # the last two are used by the assembly manual
+sources = {os.path.basename(PROP_STL)} | {n + e for n in DETAILED for e in ('.step', '.stl')}
 for f in os.listdir(PARTS_DIR):  # generated folder: clear last run so renamed parts don't linger
-    if f.endswith(('.stl', '.step')) and f != os.path.basename(PROP_STL):   # the prop file is a source, not output
+    if f.endswith(('.stl', '.step')) and f not in sources:   # the prop file and the detailed parts are sources, not output
         os.remove(os.path.join(PARTS_DIR, f))
 em = des.exportManager
 done = set()
 for occ, p in zip(root.occurrences, PARTS):
     base = re.sub(r'\s+#\S+$', '', p[0])            # 'frame arm #3' -> 'frame arm'; model numbers like M2208 stay
-    if base in done or p[1] in ('step', 'prop'):  # printed parts live in Printed Parts; the prop file is the source itself
+    if base in done or p[1] in ('step', 'prop', 'detail'):  # printed parts live in Printed Parts; the prop file is the source itself
         continue
     done.add(base)
     fn = os.path.join(PARTS_DIR, re.sub(r'[^a-z0-9]+', '-', base.lower()).strip('-'))
@@ -310,17 +333,17 @@ tm = sum(p[4] for p in PARTS)
 bad_mass = [r for r in report if abs(r[1]-r[2]) > 0.02*r[2] + 0.1]
 bad_pos = []
 for occ, p in zip(root.occurrences, PARTS):
-    if p[1] in ('step', 'arm', 'poly'):  # centroid is not the placement point for these shapes
+    if p[1] in ('step', 'arm', 'poly', 'detail'):  # centroid is not the placement point for these shapes
         continue
     c = occ.bRepBodies.item(0).physicalProperties.centerOfMass
     if max(abs(c.x*10-p[3][0]), abs(c.y*10-p[3][1]), abs(c.z*10-p[3][2])) > 0.5:
         bad_pos.append((p[0], [round(c.x*10, 1), round(c.y*10, 1), round(c.z*10, 1)], p[3]))
 bodies = adsk.core.ObjectCollection.create()
 for occ in root.occurrences:
-    bodies.add(occ.bRepBodies.item(0))
+    for b in occ.bRepBodies: bodies.add(b)
 ii = des.createInterferenceInput(bodies); ii.areCoincidentFacesIncluded = False
 cname = lambda e: (e.assemblyContext.component if e.assemblyContext else e.parentComponent).name.split(' [')[0]
-clashes = sorted({tuple(sorted((cname(r.entityOne), cname(r.entityTwo)))) for r in des.analyzeInterference(ii)})
+clashes = sorted({tuple(sorted((cname(r.entityOne), cname(r.entityTwo)))) for r in des.analyzeInterference(ii)} - {(n, n) for n in [o.component.name.split(' [')[0] for o in root.occurrences]})
 def inside(pt, poly):  # ray casting
     x, y = pt; c = False
     for i in range(len(poly)):
@@ -342,7 +365,7 @@ skid_y, skid_z = LEG_Y + (TUBE_L + FOOT_FLOOR)*sa, BP_Z - FL_T - (TUBE_L + FOOT_
 sim = {'items': [[p[0], p[4], list(p[3]), 0] for p in PARTS],
        'rotors': [[R_MOTOR*math.cos(math.radians(ARM0 + 60*i)), R_MOTOR*math.sin(math.radians(ARM0 + 60*i)),
                    ARM_TOP + (2.0 if WITH_GUARDS else 0.0) + 20 + 3.5] for i in range(6)], 'prop_d': 203.0,
-       'imu': [0, 14, FC_Z + 6 + 14.2 + 8.4], 'gps': [SQ_X, SQ_Y, GPS_Z + 12.9 + 29.5],
+       'imu': [-4, -2, FC_Z + 6 + 14.2 + 8.4], 'gps': [SQ_X, SQ_Y, GPS_Z + 12.9 + 29.5],
        'camera': [lx, 0.0, lz], 'camera_tilt_deg': TILT, 'lidar': None,
        'skids': [[-110, s*skid_y - 9, skid_z - 9, 110, s*skid_y + 9, skid_z + 9] for s in (1, -1)]}
 res = {'camera_view_blocked_pct': CAM_BLOCKED_PCT, 'off_bottom_plate': off(on_bottom), 'off_battery_plate': off_bp, 'clashes': clashes, 'total_g': round(pp.mass*1000, 1), 'table_total_g': tm,
