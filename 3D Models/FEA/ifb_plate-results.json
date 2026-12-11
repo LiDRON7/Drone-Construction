@@ -1,0 +1,30 @@
+{
+ "material": "PAHT-CF (across layers, conservative)",
+ "E_MPa": 4000.0,
+ "nodes": 8406,
+ "tets": 29693,
+ "x_mm": [
+  -185.0,
+  -77.0
+ ],
+ "hard landing 8 g": {
+  "max_vm_MPa": 3.24,
+  "max_vm_3mm_from_supports_MPa": 0.96,
+  "sf_vs_strength": 26.1,
+  "max_disp_mm": 0.07,
+  "peak_at_mm": [
+   -124.0,
+   36.4,
+   0.3
+  ],
+  "max_across_layers_MPa": 0.4,
+  "sf_across_layers": 62.78,
+  "across_layers_peak_at_mm": [
+   -122.9,
+   -38.5,
+   2.8
+  ],
+  "bolt_N_each": 3.14,
+  "max_sag_mm": 0.075
+ }
+}

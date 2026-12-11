@@ -51,7 +51,7 @@ STRAP_W, STRAP_Y = 22.0, 53.0                # tunnel width; straps centred this
 TUNNEL_H, PAD_ROOF, PAD_SIDE = 2.2, 4.0, 3.0 # tunnel height (strap ~1.5 thick), roof over it (2.4 bent too much in FEA), pad wall each side
 STRAP_N = 50.0                               # strap leg pull: hard cinch + landing (EST)
 # plate outline: front part (LiDAR + camera), battery wings, back part (interface box)
-PL_X_BACK, WING_X, WING_HW, FRONT_HW, BACK_HW = -170.0, (-10.0, -76.0), 70.0, 56.0, 58.0
+PL_X_BACK, WING_X, WING_HW, FRONT_HW, BACK_HW = -185.0, (-10.0, -76.0), 70.0, 56.0, 58.0
 SPLIT_X, SPLIT_GAP = -76.5, 1.0                # cut between the carrier and the interface-box plate
 BED, BED_MARGIN = 256.0, 3.0                   # Bambu Lab X2D bed (main nozzle); room for a 3 mm brim
 # Velodyne interface box (power in, Ethernet out, GPS). Ear holes MEASURED with calipers (3 Dec): 93.93 between them; the same
@@ -60,7 +60,7 @@ BED, BED_MARGIN = 256.0, 3.0                   # Bambu Lab X2D bed (main nozzle)
 # Ears across the drone, Ethernet/power/GPS face back, the sensor cable gland faces forward. Tighten the rear clamps'
 # pinch screws before bolting the box on: it covers them.
 IFB, IFB_EARS, IFB_HOLE_SP, IFB_HOLE_D = (85.0, 85.0, 31.7), 108.0, 94.2, SCREW_D   # (y, x, z); M2.5 x 16, washers both sides, nut on top
-IFB_X = SPLIT_X - SPLIT_GAP / 2 - 2.0 - IFB[1] / 2   # box centre (x): 2 mm behind the cut
+IFB_CABLE = 25.4                            # 1 in clear in front of the box (sensor cable gland) to the battery's back rail
 CLAMP_X = (-112.0, -40.0, 56.0)             # clamps on each rod, clear of the dampers (x 66-80) and the cable slot
 CL_L, CL_IN, CL_OUT, CL_TOP = 20.0, 7.5, 5.5, 2.5   # clamp length, wall toward the centre (pinch screw), outer wall, over the rod
 # Each clamp pinches its rod (a grub screw on the carbon rod would crush it): the inner wall is slit at the rod axis and
@@ -94,6 +94,7 @@ pin_d = ((PIN_SP / 2) * math.cos(a_c), (PIN_SP / 2) * math.sin(a_c))   # pins si
 wall_bot = z_ax + pin_d[1] + PIN_HOLE / 2 + 4
 y_c = yb + CAP_A                               # strap centre (print y)
 bat_x1 = BAT_X0 - BAT_W - BAT_FIT
+IFB_X = bat_x1 - RAIL_T - IFB_CABLE - IFB[1] / 2   # box centre (x)
 pad_h = TUNNEL_H + PAD_ROOF                    # battery sits this far above the plate, on the 2 pads
 pad_y0, pad_y1 = STRAP_Y - STRAP_W / 2 - PAD_SIDE, STRAP_Y + STRAP_W / 2 + PAD_SIDE
 cap_in = CAP_SCREW_L - CAP_WASHERS - EAR_H - CAP_GAP   # screw inside the saddle with the strap still open
@@ -135,6 +136,7 @@ t0, t1 = PL_T - (PL_T + pad_h) / 2, PL_T + TUNNEL_H - (PL_T + pad_h) / 2
 w_pad = ((STRAP_W + 2 * PAD_SIDE) * (PL_T + pad_h)**3 / 12 - STRAP_W * (t1**3 - t0**3) / 3) / ((PL_T + pad_h) / 2)
 sigma_pad = STRAP_N * (BAT_W + BAT_FIT) / 4 / w_pad
 assert SIGMA_LAYER_MPA / sigma_pad >= SF_MIN, f'strap pad stress {sigma_pad:.1f} MPa'
+assert IFB_X + IFB[1] / 2 <= bat_x1 - RAIL_T - 25.4 + 1e-6, 'no 1 in cable room in front of the interface box'
 assert PL_X_BACK <= IFB_X - IFB[1] / 2 - 2 and BACK_HW >= IFB_EARS / 2 + 2, 'interface box does not fit on its plate'
 assert IFB_HOLE_SP / 2 - IFB_HOLE_D / 2 - 3.5 >= ROD_Y + (ROD_D + FIT) / 2 + CL_OUT, 'interface box bolt heads run into the rod clamps'
 assert SPLIT_X + SPLIT_GAP / 2 <= bat_x1 - RAIL_T - 2 and WING_X[1] >= SPLIT_X + SPLIT_GAP / 2, 'cut must leave 2 mm behind the back rail, wings on the carrier'
@@ -360,7 +362,7 @@ em = des.exportManager
 res = {'wall_stress_MPa': round(sigma_wall, 2), 'camera_wall_stress_MPa': round(sigma_cam, 2), 'cam_origin_print_xz': [round(v, 2) for v in cam_O], 'strap_pad_stress_MPa': round(sigma_pad, 2), 'cap_screw_in_saddle_mm': round(cap_in, 2), 'cable_notch_x': [round(v, 2) for v in cable_x], 'battery_lowered_mm': pad_h, 'wall_sf': round(SIGMA_LAYER_MPA / sigma_wall, 1),
        'lidar_axis_flight_z': round(Z_PT - z_ax, 2), 'lidar_bottom_flight_z': round(Z_PT - z_ax - LID_D / 2, 2),
        'battery_x': [BAT_X0, round(bat_x1, 2)], 'plate_front_x': round(xf, 2), 'clamp_h': round(cl_h, 2),
-       'lidar_axis_x': x_c, 'lidar_base_print_y': yb, 'strap_print_y': y_c}
+       'lidar_axis_x': x_c, 'ifb_x': round(IFB_X, 2), 'ifb_front_gap_mm': round(bat_x1 - RAIL_T - IFB_X - IFB[1] / 2, 2), 'lidar_base_print_y': yb, 'strap_print_y': y_c}
 for name, occ, bd in (('payload-carrier', car_occ, carrier), ('interface-box-plate', car_occ, ifb_plate), ('rod-clamp', cl_occ, clamp), ('lidar-strap', st_occ, strap)):
     assert bd.lumps.count == 1 and occ.component.bRepBodies.count == (2 if occ is car_occ else 1), f'{name} is not one solid'
     if name != 'interface-box-plate':  # the carrier's STEP holds both plates (the assembly uses these mounting coords)

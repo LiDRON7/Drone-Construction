@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'gps-metal-stand-base.step',
-/* time_stamp */ '2026-11-13T12:25:20-04:00',
+/* time_stamp */ '2026-12-07T13:05:40-04:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -35,9 +35,9 @@ DATA;
 #21=EDGE_LOOP('',(#36));
 #22=EDGE_LOOP('',(#37));
 #23=LINE('',#79,#24);
-#24=VECTOR('',#67,11.);
-#25=CIRCLE('',#57,11.);
-#26=CIRCLE('',#58,11.);
+#24=VECTOR('',#67,5.5);
+#25=CIRCLE('',#57,5.5);
+#26=CIRCLE('',#58,5.5);
 #27=VERTEX_POINT('',#76);
 #28=VERTEX_POINT('',#78);
 #29=EDGE_CURVE('',#27,#27,#25,.T.);
@@ -49,7 +49,7 @@ DATA;
 #35=ORIENTED_EDGE('',*,*,#30,.F.);
 #36=ORIENTED_EDGE('',*,*,#29,.T.);
 #37=ORIENTED_EDGE('',*,*,#31,.F.);
-#38=CYLINDRICAL_SURFACE('',#56,11.);
+#38=CYLINDRICAL_SURFACE('',#56,5.5);
 #39=ADVANCED_FACE('',(#17),#38,.T.);
 #40=ADVANCED_FACE('',(#18),#15,.T.);
 #41=ADVANCED_FACE('',(#19),#16,.F.);
@@ -92,12 +92,12 @@ POSITIVE_RATIO_MEASURE(7850.),#46);
 #73=DIRECTION('ref_axis',(1.,0.,0.));
 #74=CARTESIAN_POINT('',(0.,0.,0.));
 #75=CARTESIAN_POINT('Origin',(0.,0.,0.));
-#76=CARTESIAN_POINT('',(-11.,-1.34711147906209E-15,25.));
-#77=CARTESIAN_POINT('Origin',(0.,0.,25.));
-#78=CARTESIAN_POINT('',(-11.,-1.34711147906209E-15,0.));
-#79=CARTESIAN_POINT('',(-11.,-1.34711147906209E-15,0.));
+#76=CARTESIAN_POINT('',(-5.5,-6.73555739531044E-16,22.));
+#77=CARTESIAN_POINT('Origin',(0.,0.,22.));
+#78=CARTESIAN_POINT('',(-5.5,-6.73555739531044E-16,0.));
+#79=CARTESIAN_POINT('',(-5.5,-6.73555739531044E-16,0.));
 #80=CARTESIAN_POINT('Origin',(0.,0.,0.));
-#81=CARTESIAN_POINT('Origin',(0.,0.,25.));
+#81=CARTESIAN_POINT('Origin',(0.,0.,22.));
 #82=CARTESIAN_POINT('Origin',(0.,0.,0.));
 #83=UNCERTAINTY_MEASURE_WITH_UNIT(LENGTH_MEASURE(0.01),#87,
 'DISTANCE_ACCURACY_VALUE',
@@ -143,17 +143,17 @@ SOLID_ANGLE_UNIT()
 #92=PRODUCT_DEFINITION_SHAPE('',$,#95);
 #93=SHAPE_REPRESENTATION('',(#55),#85);
 #94=PRODUCT_DEFINITION_CONTEXT('part definition',#99,'design');
-#95=PRODUCT_DEFINITION('2026-11-13-12-25-20-765',
-'gps metal stand base [15 g]',#96,#94);
+#95=PRODUCT_DEFINITION('2026-12-07-13-05-40-208',
+'gps metal stand base [10 g]',#96,#94);
 #96=PRODUCT_DEFINITION_FORMATION('',$,#101);
-#97=PRODUCT_RELATED_PRODUCT_CATEGORY('gps metal stand base [15 g]',
-'gps metal stand base [15 g]',(#101));
+#97=PRODUCT_RELATED_PRODUCT_CATEGORY('gps metal stand base [10 g]',
+'gps metal stand base [10 g]',(#101));
 #98=APPLICATION_PROTOCOL_DEFINITION('international standard',
 'automotive_design',2009,#99);
 #99=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #100=PRODUCT_CONTEXT('part definition',#99,'mechanical');
-#101=PRODUCT('2026-11-13-12-25-20-765','gps metal stand base [15 g]',$,
+#101=PRODUCT('2026-12-07-13-05-40-208','gps metal stand base [10 g]',$,
 (#100));
 #102=PRESENTATION_STYLE_ASSIGNMENT((#104));
 #103=PRESENTATION_STYLE_ASSIGNMENT((#105));

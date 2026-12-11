@@ -1,0 +1,43 @@
+{
+ "material": "ASA, E 1800 MPa, strength 30 (15 across layers), bar SF 2",
+ "frame": {
+  "roof press 5 kg": {
+   "vm": 11.86,
+   "vm_3mm": 11.86,
+   "layer_3mm": 3.66,
+   "disp": 0.7,
+   "peak_at": "r 35 z 70 ang -145",
+   "layer_peak_at": "r 34 z 70 ang -24",
+   "SF": 2.5
+  },
+  "hard landing 10 g": {
+   "vm": 0.41,
+   "vm_3mm": 0.41,
+   "layer_3mm": 0.13,
+   "disp": 0.03,
+   "peak_at": "r 35 z 70 ang -145",
+   "layer_peak_at": "r 34 z 70 ang 96",
+   "SF": 73.2
+  },
+  "side knock 20 N on the skirt": {
+   "vm": 5.97,
+   "vm_3mm": 5.97,
+   "layer_3mm": 5.89,
+   "disp": 0.86,
+   "peak_at": "r 80 z 68 ang -9",
+   "layer_peak_at": "r 81 z 11 ang -19",
+   "SF": 2.5
+  }
+ },
+ "panel": {
+  "finger push 10 N mid-panel": {
+   "vm": 12.55,
+   "vm_3mm": 6.96,
+   "layer_3mm": 3.93,
+   "disp": 1.72,
+   "peak_at": "r 106 z 9 ang 29",
+   "layer_peak_at": "r 103 z 25 ang -0",
+   "SF": 3.8
+  }
+ }
+}

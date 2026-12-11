@@ -52,7 +52,7 @@ heat and holds screws better. Dry it before printing (it soaks up water fast her
 | Interface-box plate | PAHT-CF | 37 | interface box, 12 V step-down | 2 rod clamps (the back pair) |
 | LiDAR strap | PAHT-CF | 7.4 | the LiDAR's top cap | 2 x M2.5 x 16 from below (lock + flat washer under the head) through its ears into 2 inserts in the carrier's saddle |
 | Rod clamp (x6) | PAHT-CF | 6.3 each | the carrier and the interface-box plate, on the payload rods | 2 x M2.5 x 6 up through the carrier into 2 inserts; 1 x M2.5 x 16 pinch screw (below) |
-| Propeller guard (x6, 2 halves each) | PETG | 58.2 each | one 13" prop each | its hub sits under the motor: the motor's 3 screws (3 mm longer than stock) hold both halves; halves joined at the ring by 1 x M2.5 x 12 into 1 insert in the right half |
+| Propeller guard (x6, 2 halves each) | PETG | ~92 each (EST: V3 not sliced yet) | one 13" prop each | its hub sits under the motor: the motor's 3 screws (3 mm longer than stock) hold both halves; halves joined by 3 x M2.5 x 12 into 3 inserts in the right half (2 in the keel at the ring's outer point, 1 in the cross bar) |
 
 **Print the fit test first** (none of Huntsman's numbers are checked on the real drone yet):
 `Payload Carrier/Fit Test/huntsman-fit-test.gcode.3mf`, PLA on the textured PEI plate (55 °C), 157 g, 5 h 14 min
@@ -74,12 +74,13 @@ in `cut_pieces.py` are for the old sizes.
 
 Then the final parts, dry PAHT-CF (Bambu PAHT-CF X2D preset: 290 °C, Engineering plate 100 °C with glue, 60 °C
 chamber; 6 walls, 40 % gyroid, no supports): `payload-carrier.gcode.3mf`, 2 plates: 1 is the carrier
-(185 g, 8 h 39 min), 2 is the interface-box plate, LiDAR strap and 6 rod clamps (81 g, 4 h 22 min). Each guard half fills a plate: 29 g, 1 h 28 min
-(`propeller-guard-left.gcode.3mf`, `propeller-guard-right.gcode.3mf`, print each 6 times).
+(185 g, 8 h 39 min), 2 is the interface-box plate, LiDAR strap and 6 rod clamps (81 g, 4 h 22 min). Each guard half fills a plate
+(`propeller-guard-left.gcode.3mf`, `propeller-guard-right.gcode.3mf`, print each 6 times). Those are still V2: slice
+the V3 projects `propeller-guard-left.3mf` / `propeller-guard-right.3mf` (same settings, not sliced) before printing.
 
-`Printed Parts/Propeller Guard/propeller-guard-big-v1.stl` is a newer one-piece guard (Big Guard V1, drawn outside
-these scripts, STL only): 364 x 236 x 70 mm, 283 cm³. Too wide for the X2D; it fits the Kobra 2 Max. Not in the
-assembly yet: the scripts and the checks below still use the two-half guard.
+`Printed Parts/Propeller Guard/propeller-guard-big-v1.stl` (one piece) and `propeller-guard-split-s2v2-body1/2.stl` (the
+same guard split in two, from the Drive) are Daniel's Big Guard V1, drawn outside these scripts: 364 x 236 x 70 mm,
+283 cm³, about 239 g a guard in PLA. Not used: V2 below takes its big tip gap at a third of the weight (FEA below).
 
 **Rod clamps.** Each one pinches its rod instead of pressing a grub screw into it (a grub screw crushes carbon tube).
 The clamp's inner wall is slit at the rod's height. An M2.5 x 16 goes up through the hole in the carrier next to the
@@ -90,15 +91,25 @@ can tighten it with everything fitted. Its tip ends flush with the clamp top (2 
 everything falls. Loop a cord (Dyneema or Kevlar, about 1 m, 50 kg or more) through the 2 holes just behind the LiDAR
 and tie it round the frame's centre, slack enough that the dampers still work.
 
-**Propeller guards.** They go under the motor, like Widow's: a 3 mm hub sits between the motor and the Tarot motor
-plate and the motor's own 3 screws hold it, so it can't turn on the arm (the old guard clamped the round arm tube, and
-only friction held it there, 12 mm under the prop). There is no arm clamp any more. The ring wraps the outer 190° of
-each prop with an 8 mm tip gap: a solid band at the prop tips with a 5 mm lip round its top edge, and a diagonal
-lattice of 45° bars below. Four T-section struts run from the hub to the ring, 17 mm under the prop's lowest point,
-with a fin outside the ring at each strut end. The struts stay 3 mm thin under the motor bell (it sits 2 mm above the
-plate) and widen to 18 mm where they meet the hub. A whole guard is 349 mm across, too big for the X2D, so it prints
-as a left and a right half (looking out along the arm); the motor screws clamp both hubs and a block under the ring at
-the outer point joins them with one cross bolt. Print with 3 walls and 15 % infill (the profile in the `.gcode.3mf`).
+**Propeller guards** (V3). They go under the motor, like Widow's: a 3 mm hub sits between the motor and the Tarot
+motor plate and the motor's own 3 screws hold it, through closed slots, so a guard can't come off with the screws in
+(the old guard clamped the round arm tube, and only friction held it there). The ring wraps the outer 180° of each
+prop with a 24 mm tip gap: a solid band at the prop tips, 4 lines thick, and a diagonal lattice of 45° bars below.
+Nothing outside the ring is pointed any more: V2's triangular fins and its joint rib are gone. The ring has a raked
+visor along its top edge and a flat skirt on the bed (blunt, continuous rims: they stiffen the ring and are what a
+hand or a wall meets), and a swept blade rises from each strut end up the inside of the ring. Four T-section struts
+(14 tall, 10 wide) run from the hub to the ring, 13 mm under the prop's lowest point. They stay 3 mm thin under the
+motor bell (it sits 2 mm above the plate) and widen to 18 mm at the hub; a 45° cone collar round the hub, a flat web
+between each half's two struts and a cross bar between the two inner struts tie them together (FEA below: the roots
+were V2's real weak point).
+
+A whole guard is 396 mm across, too big for the X2D, so it prints as a left and a right half (looking out along the
+arm). The halves are bolted together in two places, so neither joint alone holds them: a keel inside the ring at its
+outer point (2 cross bolts, bottom and top) and the cross bar (1 bolt). Under a 1 g bump the split opens 0.19 mm at most (a side bump with the motor clamp slipped). Print with 3 walls and 15 % infill.
+
+The collar bridges over the raised lip at the motor plate's outer end (from the online model, EST) and runs round
+to 112° each side; the back is open for the motor wires. An 11 mm slot through the hub edge and the collar at the front
+lets the motor's front cable (8.4 mm wide, measured) drop through the 3.9 mm gap between the bell and the arm's end cap.
 
 Before printing the guards, check two things on the drone (both from the online model, so EST):
 - Where the motor's 3 screws sit. The Tarot 4108 uses 3 x M3 on a 27 mm triangle; the hub's slots take that pattern
@@ -110,10 +121,10 @@ Before printing the guards, check two things on the drone (both from the online 
 Motor screws get 3 mm longer than stock (the hub is 3 mm). Use blue threadlocker and check them after the first 3
 flights: PETG settles a little under screws.
 
-Hardware: 34 M2.5 heat-set inserts (6 rod clamps x 3, LiDAR strap saddle x 2, LiDAR bumpers x 8, 6 guard right halves x 1),
+Hardware: 46 M2.5 heat-set inserts (6 rod clamps x 3, LiDAR strap saddle x 2, LiDAR bumpers x 8, 6 guard right halves x 3),
 12 x M2.5 x 6 (clamps to carrier), 6 x M2.5 x 16 (clamp pinch screws), 2 x M2.5 x 16 + 2 lock + 2 flat washers (LiDAR strap),
 2 x M2.5 x 16 + 2 nuts + 2 lock + 4 flat washers (interface box),
-4 x M2.5 x 10 + 4 x M2.5 x 12 + 8 flat washers (LiDAR bumpers), 6 x M2.5 x 12 (guard halves), 18 x M3 motor screws 3 mm longer than stock, blue threadlocker,
+4 x M2.5 x 10 + 4 x M2.5 x 12 + 8 flat washers (LiDAR bumpers), 18 x M2.5 x 12 (guard halves), 18 x M3 motor screws 3 mm longer than stock, blue threadlocker,
 1 x 1/4-20 x 1/2 in screw + washer (LiDAR), 2 x 5/32 in x 3/8 in steel dowel pins (LiDAR), 2 x 20 mm velcro straps
 (battery, under 2 mm thick), 2 x M4 x 12 + 1 x 1/4-20 x 1/2 in, socket heads (camera, from behind its wall), about 1 m of Dyneema or Kevlar cord (safety cord).
 
@@ -126,7 +137,7 @@ before the interface box goes on and the front two before the LiDAR: they cover 
 ## FEA
 
 `FEA/fea.py` meshes the STEP files the Fusion scripts export and solves them (linear static, quadratic tetrahedra;
-`pip install gmsh scikit-fem pyamg matplotlib`, then `python3 fea.py guard` or `python3 fea.py carrier`). Results and
+`pip install gmsh scikit-fem pyamg matplotlib`, then `python3 fea.py carrier`; the guards use `guard_split.py`, see below). Results and
 stress pictures land in `FEA/`. Parts are modelled solid; strengths are conservative (PETG 30 MPa, PAHT-CF 25 MPa
 across layers).
 
@@ -148,21 +159,36 @@ the top of its 54 mm saddle, because only M2.5 up to 20 mm is on hand. That pull
 calculation (in `huntsman_payload.py`, 200 N a screw) it stays above a safety factor of 3.5. It is not in the FEA, and
 the numbers above were run before those 2 insert holes and the clamp holes through the saddle's foot.
 
-**Propeller guard** (held under the motor), against the old arm-clamp guard under the same loads (the old one held
-rigidly at its clamp, which flatters it):
+**Propeller guard** (`FEA/guard_split.py huntsman`, results and pictures in `FEA/huntsman-*`). The halves are two
+parts: the bolts tie them, and everywhere else the split faces can push on each other but not pull (contact). The hub
+is held where the motor base squeezes it; the run is repeated with that friction gone (held only by the screws in
+their slots) and the numbers barely change. V3 against V2 in the same model, PETG at 30 MPa:
 
-| Load on one guard | New: ring moves toward prop | New: peak stress | Old: ring moves toward prop | Old: peak stress |
-|---|---|---|---|---|
-| 1 kg hand push at the outer point | 5.0 mm | 17 MPa | 27.5 mm | 32 MPa |
-| 1 g (4.3 kg) bump at the outer point | 22 mm | 74 MPa | 118 mm | 137 MPa |
-| 1 g bump from the side | 16 mm | 85 MPa | 107 mm | 130 MPa |
-| 1 g bump between struts | 33 mm | 109 MPa | 76 mm | 97 MPa |
-| lifted by the ring, 1 kg | 9 mm | 50 MPa | 37 mm | 52 MPa |
+| Load on one guard | V3: ring toward prop / peak (safety factor) | V2: ring toward prop / peak |
+|---|---|---|
+| 1 kg hand push at the outer point | 3.1 mm / 6 MPa (4.8) | 7.2 mm / 27 MPa (1.1) |
+| 1 g (4.3 kg) bump at the outer point | 13.3 mm / 27 MPa (1.1) | **31 mm** / 116 MPa (0.26) |
+| 1 g bump from the side | 6.6 mm / 78 MPa (0.39) | 17 mm / 108 MPa (0.28) |
+| 1 g bump between struts | 15.1 mm / 30 MPa (1.0) | **33 mm** / 166 MPa (0.18) |
+| lifted by the ring, 1 kg | 6.6 mm / 22 MPa (1.4) | 15 mm / 88 MPa (0.34) |
+| solid volume a guard | 85.5 cm³ | 74.1 cm³ |
 
-What it means: the new guard is about 5 times stiffer than the old one for the same weight, and a firm push stays
-under the 8 mm tip gap (5 mm). A full-weight hit on one guard still bends it into the prop and overloads the PETG,
-as it did the old one: the guards stop brushes and pushes, not crashes, and are cheap to reprint. Don't lift the drone
-by the guards. Big deflections are past where a linear model is accurate; read them as "a lot".
+What it found. The earlier FEA glued the two halves into one piece, and its one-piece hub disc acted like a collar
+round the strut roots. Split for real, V2's struts bend at their 3 mm roots just outside the motor bell, and a 1 g
+bump at the outer point or between struts pushes the ring 31-33 mm in: past the 24 mm tip gap, into the prop. (The
+older contact model used linear tetrahedra, which are too stiff in bending: it gave 15 and 19 mm.) V3's collar, bed
+webs and cross bar fix the roots, and no load case gets the ring to the prop now: 15 mm at most.
+
+The split itself is fine. The keel's 2 bolts and the faces pushing on each other keep it shut, and the halves act
+as one piece at the ring. The motor clamp's friction is not what holds a guard: a 1 g side bump asks for about
+twice the twist it can give (EST, 400 N per screw after PETG settles, mu 0.3), so the hub slips until the screws
+reach the ends of their slots (8°) and then bears on them, at much the same stresses.
+
+What's still over the line is a full-weight sideways scrape on one point (safety factor 0.4): it twists the guard
+about 8 N m round the motor and bends the strut flanges sideways. The ring stays 17 mm off the prop, but the PETG
+yields at the end of the bed web. Wider struts would fix it, but the inner ones run right beside the motor plate's
+lip. As before: the guards keep the prop off things, they don't survive crashes, and are cheap to reprint. Don't
+lift the drone by the guards.
 
 ## The LiDAR
 
@@ -218,8 +244,8 @@ no longer reaches the LiDAR if both bumpers hit. At 3 m/s it still does. They re
 
 ## Whole drone
 
-About **4305** g with the guards. The centre of mass is 1.8 mm behind the
-frame centre and 0.5 mm right, fine to fly. The
+About **4700** g with the guards (V3, EST until sliced) and the canopy. The centre of mass is 0.9 mm behind the
+frame centre and 0.9 mm right, fine to fly. The
 interface box weight is a guess; weigh it and the real centre moves.
 
 Same interference rules as Widow: fly on the GPS compass, turn the Pixhawk's internal compass off, keep the SiK
@@ -228,12 +254,12 @@ throttle before trusting it.
 
 | Parameter | Value |
 |---|---|
-| `EKF2_IMU_POS_X` / `_Y` / `_Z` | 0.002 / 0.000 / -0.066 |
-| `EKF2_GPS_POS_X` / `_Y` / `_Z` | -0.053 / -0.040 / -0.250 |
+| `EKF2_IMU_POS_X` / `_Y` / `_Z` | 0.001 / -0.001 / -0.065 |
+| `EKF2_GPS_POS_X` / `_Y` / `_Z` | -0.057 / -0.033 / -0.290 |
 
 The camera lens is 144 mm forward of the centre of mass and 66 mm below it. It is tilted 10° down so it still sees
 above level when the drone tips forward to fly. The OAK-D hangs lower than the old OAK-D Pro did, so only the front
-guard rings show, about 2 % of its view in the top corners. They are always the same close pixels: mask them in
+guard rings show, about 3 % of its view in the top corners. They are always the same close pixels: mask them in
 software (or drop depth under 0.5 m). `python3 FEA/camera_fit.py` checks the real camera (Luxonis STEP) against the
 carrier, the LiDAR strap and the LiDAR.
 
